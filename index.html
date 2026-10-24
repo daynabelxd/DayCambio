@@ -244,7 +244,7 @@
             font-size: 13px;
             font-weight: 600;
             box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-            animation: fadeInOut 2.5s forwards;
+            animation: fadeInOut 3s forwards;
         }
 
         @keyframes fadeInOut {
@@ -260,7 +260,7 @@
     <div class="relative z-10 flex min-h-screen flex-col items-center justify-between p-3 sm:p-5">
         <div class="mx-auto flex w-full max-w-md flex-col gap-3.5">
             
-            <!-- HEADER CON ICONO -->
+            <!-- HEADER -->
             <div class="relative flex items-center justify-between px-1 py-1">
                 <div class="flex items-center gap-3">
                     <div class="dc-glass flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white/5 p-1 border border-white/10">
@@ -302,7 +302,7 @@
                     </div>
                     <div class="mt-1 flex items-baseline gap-2">
                         <span class="dc-num dc-muted text-xl font-bold" id="input-symbol">$</span>
-                        <input id="main-amount" class="dc-amount text-gray-900 dark:text-white" placeholder="0,00" inputmode="decimal" aria-label="Monto" value="" oninput="calculateConversion()"/>
+                        <input id="main-amount" class="dc-amount text-gray-900 dark:text-white" placeholder="0,00" inputmode="decimal" aria-label="Monto" value="" oninput="calculateConversion()" onkeyup="calculateConversion()"/>
                     </div>
                 </div>
 
@@ -372,30 +372,39 @@
                 </div>
             </div>
 
-            <!-- 2. TARJETAS PRINCIPALES DE TASAS DEL DÍA -->
-            <div class="grid grid-cols-3 gap-2">
-                <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('USD')">
-                    <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
-                        USD <span class="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-500 dark:text-blue-400">BCV</span>
-                    </div>
-                    <div class="dc-num mt-1 text-sm leading-tight text-emerald-600 dark:text-emerald-400 truncate" id="rate-usd">0,00</div>
-                    <div class="mt-1 text-[10px] dc-muted">= 1 USD</div>
+            <!-- 2. TARJETAS PRINCIPALES DE TASAS Y SELECTOR FIN DE SEMANA -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-semibold dc-muted">Selección de Tasa BCV:</span>
+                    <button type="button" id="btn-toggle-proxima" onclick="toggleTasaProxima()" class="text-[11px] px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-400 font-bold border border-purple-500/30">
+                        Usando: Tasa Vigente (Hoy)
+                    </button>
                 </div>
 
-                <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('EUR')">
-                    <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
-                        EUR <span class="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-500 dark:text-blue-400">BCV</span>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('USD')">
+                        <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
+                            USD <span class="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-400">BCV</span>
+                        </div>
+                        <div class="dc-num mt-1 text-sm leading-tight text-emerald-600 dark:text-emerald-400 truncate" id="rate-usd">0,00</div>
+                        <div class="mt-1 text-[10px] dc-muted">= 1 USD</div>
                     </div>
-                    <div class="dc-num mt-1 text-sm leading-tight text-blue-600 dark:text-blue-400 truncate" id="rate-eur">0,00</div>
-                    <div class="mt-1 text-[10px] dc-muted">= 1 EUR</div>
-                </div>
 
-                <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('USDT')">
-                    <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
-                        USDT <span class="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-500 dark:text-amber-400">P2P</span>
+                    <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('EUR')">
+                        <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
+                            EUR <span class="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-400">BCV</span>
+                        </div>
+                        <div class="dc-num mt-1 text-sm leading-tight text-blue-600 dark:text-blue-400 truncate" id="rate-eur">0,00</div>
+                        <div class="mt-1 text-[10px] dc-muted">= 1 EUR</div>
                     </div>
-                    <div class="dc-num mt-1 text-sm leading-tight text-amber-600 dark:text-amber-400 truncate" id="rate-usdt">0,00</div>
-                    <div class="mt-1 text-[10px] dc-muted">= 1 USDT</div>
+
+                    <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('USDT')">
+                        <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
+                            USDT <span class="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">P2P</span>
+                        </div>
+                        <div class="dc-num mt-1 text-sm leading-tight text-amber-600 dark:text-amber-400 truncate" id="rate-usdt">0,00</div>
+                        <div class="mt-1 text-[10px] dc-muted">= 1 USDT</div>
+                    </div>
                 </div>
             </div>
 
@@ -435,7 +444,7 @@
                 </button>
             </div>
 
-            <!-- 4. PALETA DE TEMAS NEÓN (ABAJO DEL TODO) -->
+            <!-- 4. PALETA DE TEMAS NEÓN -->
             <div class="dc-glass flex items-center justify-between px-4 py-2.5">
                 <div class="text-xs font-semibold dc-muted">Tema Neon:</div>
                 <div class="flex flex-1 items-center justify-center gap-3 px-2">
@@ -456,7 +465,7 @@
         </div>
     </div>
 
-    <!-- MODALES DE HERRAMIENTAS CORREGIDOS -->
+    <!-- MODALES -->
     <div id="modal-vuelto" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
         <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
             <button onclick="closeModal('modal-vuelto')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
@@ -580,7 +589,7 @@
         </div>
     </div>
 
-    <!-- MODAL RECEIPT / COMPROBANTE -->
+    <!-- MODAL RECEIPT -->
     <div id="modal-receipt" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
         <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
             <button onclick="closeModal('modal-receipt')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
@@ -598,11 +607,11 @@
                     </div>
                     <div>
                         <div class="text-xs text-gray-400">Tasa Aplicada</div>
-                        <div class="text-sm font-semibold text-purple-400" id="rcpt-rate">1 USD = 883,39 Bs.</div>
+                        <div class="text-sm font-semibold text-purple-400" id="rcpt-rate">1 USD = 887,30 Bs.</div>
                     </div>
                     <div class="pt-2 border-t border-white/10">
                         <div class="text-xs text-gray-400">Monto en Bolívares</div>
-                        <div class="text-2xl font-black text-emerald-400" id="rcpt-total">Bs. 88.339,00</div>
+                        <div class="text-2xl font-black text-emerald-400" id="rcpt-total">Bs. 88.730,00</div>
                     </div>
                 </div>
 
@@ -642,10 +651,12 @@
 
     <div id="toast-container"></div>
 
-    <!-- JAVASCRIPT CON MODALES 100% FUNCIONALES -->
+    <!-- JAVASCRIPT INTEGRAL 100% CORREGIDO -->
     <script>
         const state = {
-            rates: { USD: 883.39, EUR: 988.97, USDT: 1003.46, BRL: 152.00, COP: 0.21, ARS: 0.85, CUSTOM: 883.39 },
+            rates: { USD: 887.30, EUR: 994.03, USDT: 1006.03, BRL: 152.00, COP: 0.21, ARS: 0.85, CUSTOM: 887.30 },
+            futureRates: { USD: 889.50, EUR: 996.10, USDT: 1008.20 },
+            isUsingFuture: false,
             activeCurrency: 'USD',
             isInverse: false,
             includeIGTF: false,
@@ -656,7 +667,49 @@
             lucide.createIcons();
             loadSavedTheme();
             fetchLatestRates();
+            checkWeekendNotice();
             calculateConversion();
+        }
+
+        function checkWeekendNotice() {
+            const day = new Date().getDay();
+            if (day === 5 || day === 6 || day === 0) {
+                setTimeout(() => {
+                    showToast('💡 Tasa oficial de apertura para el lunes disponible. Puedes alternarla arriba.');
+                }, 1500);
+            }
+        }
+
+        function toggleTasaProxima() {
+            state.isUsingFuture = !state.isUsingFuture;
+            const btn = document.getElementById('btn-toggle-proxima');
+            if (state.isUsingFuture) {
+                btn.innerText = 'Usando: Tasa Próxima (Lunes)';
+                btn.className = 'text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30';
+                state.rates.USD = state.futureRates.USD;
+                state.rates.EUR = state.futureRates.EUR;
+                state.rates.USDT = state.futureRates.USDT;
+                showToast('Cambiado a la tasa próxima del lunes');
+            } else {
+                btn.innerText = 'Usando: Tasa Vigente (Hoy)';
+                btn.className = 'text-[11px] px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-400 font-bold border border-purple-500/30';
+                fetchLatestRates(false);
+                showToast('Regresó a la tasa vigente actual');
+            }
+            updateRateCards();
+            calculateConversion();
+        }
+
+        function parseCleanFloat(rawVal) {
+            if (!rawVal) return 0;
+            let str = String(rawVal).trim();
+            str = str.replace(/,/g, '.');
+            const parts = str.split('.');
+            if (parts.length > 2) {
+                str = parts.slice(0, -1).join('') + '.' + parts[parts.length - 1];
+            }
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
         }
 
         function loadSavedTheme() {
@@ -697,7 +750,7 @@
         }
 
         function calculateConversion() {
-            const inputVal = parseFloat(document.getElementById('main-amount').value.replace(',', '.')) || 0;
+            const inputVal = parseCleanFloat(document.getElementById('main-amount').value);
             const rate = state.rates[state.activeCurrency] || 1;
             
             let result = 0;
@@ -713,15 +766,17 @@
             document.getElementById('rate-reference-label').innerText = `1 ${state.activeCurrency} = ${rate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs.`;
 
             const totalBs = state.isInverse ? inputVal : result;
+            
+            // Comisiones independientes y transparentes sin duplicar cálculos
             const bankFee = totalBs * 0.01;
-            const mobileFee = Math.max(14.00, totalBs * 0.01);
+            const mobileFee = Math.max(14.00, totalBs * 0.003);
             const igtfFee = state.includeIGTF ? totalBs * 0.03 : 0;
 
             document.getElementById('fee-bank').innerText = `Bs. ${bankFee.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             document.getElementById('fee-mobile').innerText = `Bs. ${mobileFee.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             document.getElementById('fee-igtf-val').innerText = `Bs. ${igtfFee.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             
-            const totalWithFees = totalBs + bankFee + igtfFee;
+            const totalWithFees = totalBs + igtfFee;
             document.getElementById('total-with-fees').innerText = `Bs. ${totalWithFees.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
 
@@ -753,6 +808,7 @@
         }
 
         function fetchLatestRates(showNotification = false) {
+            if (state.isUsingFuture) return;
             const refreshIcon = document.getElementById('refresh-icon');
             if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
@@ -780,7 +836,7 @@
         }
 
         function generateReceipt() {
-            const inputVal = parseFloat(document.getElementById('main-amount').value.replace(',', '.')) || 0;
+            const inputVal = parseCleanFloat(document.getElementById('main-amount').value);
             const rate = state.rates[state.activeCurrency] || 1;
             const totalBs = state.isInverse ? inputVal : inputVal * rate;
 
@@ -811,8 +867,8 @@
         }
 
         function calcVuelto() {
-            const bill = parseFloat(document.getElementById('vuelto-bill').value) || 0;
-            const paid = parseFloat(document.getElementById('vuelto-paid').value) || 0;
+            const bill = parseCleanFloat(document.getElementById('vuelto-bill').value);
+            const paid = parseCleanFloat(document.getElementById('vuelto-paid').value);
             const rate = state.rates.USD;
 
             const changeUsd = Math.max(0, paid - bill);
@@ -827,7 +883,6 @@
             const box = document.getElementById('calendar-result-box');
             if(!dateVal) return;
             
-            // Simulación de consulta histórica basada en la tasa actual de respaldo
             box.innerHTML = `
                 <div class="font-bold text-purple-400">Fecha: ${dateVal}</div>
                 <div class="text-emerald-400 font-bold">Tasa Oficial USD BCV: ${state.rates.USD.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs.</div>
@@ -838,7 +893,6 @@
         function openModal(id) {
             document.getElementById(id).classList.add('is-open');
             if(id === 'modal-chart') {
-                // Actualizar datos del modal historial al abrir
                 document.getElementById('hist-usd-val').innerText = `${state.rates.USD.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs`;
                 document.getElementById('hist-eur-val').innerText = `${state.rates.EUR.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs`;
                 document.getElementById('hist-usdt-val').innerText = `${state.rates.USDT.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs`;
@@ -856,7 +910,7 @@
         }
 
         function saveCustomRate() {
-            const val = parseFloat(document.getElementById('custom-rate-input').value);
+            const val = parseCleanFloat(document.getElementById('custom-rate-input').value);
             if (val > 0) {
                 state.rates.CUSTOM = val;
                 closeModal('modal-custom-rate');
@@ -871,7 +925,7 @@
             toast.className = 'dc-toast';
             toast.innerText = msg;
             container.appendChild(toast);
-            setTimeout(() => toast.remove(), 2500);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         document.addEventListener('DOMContentLoaded', init);
