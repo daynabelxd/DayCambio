@@ -16,11 +16,37 @@
       --bg: #04050a;
       --neon: #00f5d4;
       --neon-soft: rgba(0, 245, 212, 0.14);
-      --neon-mid: rgba(0, 245, 212, 0.34);
-      --glow: rgba(0, 245, 212, 0.28);
-      --panel: rgba(12, 16, 28, 0.84);
-      --line: rgba(255, 255, 255, 0.14);
+      --neon-mid: rgba(0, 245, 212, 0.36);
+      --glow: rgba(0, 245, 212, 0.30);
+      --panel: rgba(12, 16, 28, 0.86);
+      --panel-solid: #0c101d;
+      --surface-soft: rgba(255, 255, 255, 0.05);
+      --ticker-bg: rgba(0, 0, 0, 0.58);
+      --cmd-bg: rgba(9, 13, 24, 0.92);
+      --text: #eef2ff;
+      --text-strong: #ffffff;
       --muted: #94a3b8;
+      --line: rgba(255, 255, 255, 0.14);
+      --receipt-bg: linear-gradient(160deg, var(--neon-soft), #070a14);
+      --receipt-capture: #070a14;
+      --toast-bg: #0f172a;
+      --ink-on-neon: #04050a;
+    }
+
+    html.light {
+      --bg: #eef2f7;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-solid: #ffffff;
+      --surface-soft: rgba(15, 23, 42, 0.045);
+      --ticker-bg: rgba(255, 255, 255, 0.84);
+      --cmd-bg: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --text-strong: #020617;
+      --muted: #475569;
+      --line: rgba(15, 23, 42, 0.14);
+      --receipt-bg: linear-gradient(160deg, var(--neon-soft), #ffffff);
+      --receipt-capture: #f4f6fb;
+      --toast-bg: #ffffff;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,7 +55,7 @@
       margin: 0;
       min-height: 100vh;
       font-family: 'Inter', system-ui, sans-serif;
-      color: #eef2ff;
+      color: var(--text);
       background:
         radial-gradient(circle at 50% 22%, var(--neon-soft), transparent 52%),
         radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--neon) 10%, transparent), transparent 55%),
@@ -38,13 +64,13 @@
       flex-direction: column;
       justify-content: space-between;
       overflow-x: hidden;
-      transition: background 0.25s ease;
+      transition: background 0.25s ease, color 0.2s ease;
     }
 
     /* Ticker superior vivo */
     .ticker {
       border-bottom: 1px solid var(--neon-mid);
-      background: rgba(0, 0, 0, 0.56);
+      background: var(--ticker-bg);
       backdrop-filter: blur(12px);
       padding: 10px 0;
       overflow: hidden;
@@ -59,6 +85,9 @@
       animation: scrollX 22s linear infinite;
     }
     .ticker span i { color: var(--neon); font-style: normal; }
+    html.light .ticker span i {
+      filter: brightness(0.68) saturate(1.25);
+    }
     @keyframes scrollX {
       from { transform: translateX(0); }
       to { transform: translateX(-50%); }
@@ -79,9 +108,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    .brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-icon, .brand-fallback {
       width: 42px;
       height: 42px;
@@ -90,12 +119,12 @@
       border: 1px solid var(--neon);
       box-shadow: 0 0 22px var(--glow);
     }
-    .brand-icon { object-fit: cover; background: rgba(255, 255, 255, 0.06); }
+    .brand-icon { object-fit: cover; background: var(--surface-soft); }
     .brand-fallback {
       place-items: center;
       font-weight: 900;
       font-size: 14px;
-      color: #04050a;
+      color: var(--ink-on-neon);
       background: var(--neon);
     }
     .hud-head .tag {
@@ -107,22 +136,24 @@
     }
     .hud-head h1 {
       margin: 2px 0 0;
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: -0.04em;
+      color: var(--text-strong);
     }
     .head-actions {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-shrink: 0;
     }
     .mode-pill {
-      padding: 7px 12px;
+      padding: 7px 10px;
       border-radius: 4px 14px 4px 14px;
       border: 1px solid var(--neon);
       background: var(--neon-soft);
-      color: var(--neon);
-      font-size: 11px;
+      color: var(--text-strong);
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -173,6 +204,7 @@
       font-weight: 900;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
+      color: var(--text-strong);
       width: 100%;
       line-height: 1.12;
       overflow-wrap: anywhere;
@@ -185,6 +217,9 @@
       color: var(--neon);
       font-weight: 700;
     }
+    html.light .dial-core .rate-ref {
+      filter: brightness(0.68) saturate(1.25);
+    }
     .amount-box {
       margin-top: 8px;
       display: flex;
@@ -192,7 +227,7 @@
       gap: 4px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--surface-soft);
       border: 1px solid var(--neon-mid);
       width: 182px;
     }
@@ -207,7 +242,7 @@
       border: 0;
       outline: none;
       background: transparent;
-      color: #fff;
+      color: var(--text-strong);
       font-size: 15px;
       font-weight: 800;
       text-align: center;
@@ -227,15 +262,15 @@
       padding: 9px 8px;
       border-radius: 14px 4px 14px 4px;
       border: 1px solid var(--neon-mid);
-      background: rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
+      background: var(--panel);
+      color: var(--text);
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
     .curr-node.active {
       border-color: var(--neon);
-      color: #04050a;
+      color: var(--ink-on-neon);
       background: var(--neon);
       box-shadow: 0 0 18px var(--glow);
     }
@@ -249,16 +284,18 @@
     .cap {
       padding: 11px 14px;
       border-radius: 16px;
-      background: var(--neon-soft);
+      background: var(--panel);
       border: 1px solid var(--neon-mid);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: #e2e8f0;
+      font-weight: 600;
+      color: var(--text);
       cursor: pointer;
     }
     .cap strong { color: var(--neon); font-variant-numeric: tabular-nums; }
+    html.light .cap strong { filter: brightness(0.68) saturate(1.25); }
 
     /* Paleta neón */
     .palette {
@@ -270,12 +307,12 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.45);
+      border: 2px solid var(--line);
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .dot.active {
-      border-color: #ffffff;
+      border-color: var(--text-strong);
       transform: scale(1.18);
       box-shadow: 0 0 16px var(--neon);
     }
@@ -289,9 +326,9 @@
       max-width: 420px;
       padding: 8px;
       border-radius: 999px;
-      background: rgba(9, 13, 24, 0.92);
+      background: var(--cmd-bg);
       border: 1px solid var(--neon-mid);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 24px var(--neon-soft);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 24px var(--neon-soft);
       backdrop-filter: blur(20px);
       display: flex;
       justify-content: space-around;
@@ -301,7 +338,7 @@
     .cmd-bar button {
       border: 0;
       background: transparent;
-      color: #e2e8f0;
+      color: var(--text);
       font-size: 11px;
       font-weight: 700;
       padding: 8px 9px;
@@ -317,7 +354,7 @@
     }
     .cmd-bar .go {
       background: var(--neon);
-      color: #04050a;
+      color: var(--ink-on-neon);
       font-weight: 900;
       padding: 9px 14px;
       box-shadow: 0 0 16px var(--glow);
@@ -328,7 +365,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(2, 6, 23, 0.65);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -341,19 +378,21 @@
       max-width: 360px;
       border-radius: 24px;
       padding: 18px;
-      background: #0c101d;
+      background: var(--panel-solid);
+      color: var(--text);
       border: 1px solid var(--neon-mid);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 28px var(--neon-soft);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 28px var(--neon-soft);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     .modal h2 { margin: 0; font-size: 17px; color: var(--neon); }
+    html.light .modal h2 { filter: brightness(0.68) saturate(1.25); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; }
     .close-btn {
       border: 1px solid var(--line);
-      background: rgba(255,255,255,0.06);
-      color: #fff;
+      background: var(--surface-soft);
+      color: var(--text-strong);
       width: 30px;
       height: 30px;
       border-radius: 50%;
@@ -365,8 +404,8 @@
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--neon-mid);
-      background: rgba(255,255,255,0.05);
-      color: #fff;
+      background: var(--surface-soft);
+      color: var(--text-strong);
       font-size: 15px;
       font-weight: 700;
       font-family: inherit;
@@ -375,19 +414,19 @@
       display: flex;
       justify-content: space-between;
       font-size: 13px;
-      color: #cbd5e1;
+      color: var(--muted);
       padding: 8px 10px;
       border-radius: 12px;
-      background: rgba(255,255,255,0.04);
+      background: var(--surface-soft);
     }
-    .row strong { color: #fff; font-variant-numeric: tabular-nums; }
+    .row strong { color: var(--text-strong); font-variant-numeric: tabular-nums; }
     .btn-primary {
       width: 100%;
       border: 0;
       padding: 11px;
       border-radius: 12px;
       background: var(--neon);
-      color: #04050a;
+      color: var(--ink-on-neon);
       font-weight: 900;
       font-size: 13px;
       cursor: pointer;
@@ -410,8 +449,8 @@
       border: 1px solid var(--line);
       padding: 11px;
       border-radius: 12px;
-      background: rgba(255,255,255,0.06);
-      color: #fff;
+      background: var(--surface-soft);
+      color: var(--text-strong);
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -421,8 +460,9 @@
       padding: 18px;
       border-radius: 18px;
       text-align: center;
-      background: linear-gradient(160deg, var(--neon-soft), #070a14);
+      background: var(--receipt-bg);
       border: 1px solid var(--neon);
+      color: var(--text-strong);
     }
     .receipt-brand {
       display: flex;
@@ -442,19 +482,25 @@
       color: var(--neon);
       font-weight: 800;
     }
+    html.light .receipt-brand span { filter: brightness(0.68) saturate(1.25); }
+    .receipt-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
     .toast {
       position: fixed;
       bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 90;
-      background: #0f172a;
+      background: var(--toast-bg);
       border: 1px solid var(--neon);
-      color: #fff;
+      color: var(--text-strong);
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
       display: none;
     }
   </style>
@@ -481,6 +527,7 @@
         </div>
       </div>
       <div class="head-actions">
+        <button class="mode-pill" type="button" id="btn-theme" onclick="toggleThemeMode()">OSCURO</button>
         <button class="mode-pill" type="button" id="btn-mode" onclick="toggleRateMode()">HOY</button>
         <button class="mode-pill" type="button" onclick="invertDirection()" title="Invertir dirección">⇅</button>
       </div>
@@ -607,7 +654,7 @@
           <span>DAYCAMBIO</span>
         </div>
         <div id="rcp-amount" style="font-size:28px;font-weight:900;margin:8px 0;overflow-wrap:anywhere;">Bs. 0,00</div>
-        <div id="rcp-meta" style="font-size:12px;color:#cbd5e1;"></div>
+        <div id="rcp-meta" class="receipt-meta"></div>
       </div>
       <button class="btn-whatsapp" type="button" onclick="shareWhatsApp()">Enviar por WhatsApp</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -621,8 +668,10 @@
 
   <script>
     const SAVED_THEME = localStorage.getItem('daycambio_neon') || '#00f5d4';
+    const SAVED_MODE = localStorage.getItem('daycambio_theme_mode') || 'dark';
 
     const STATE = {
+      themeMode: SAVED_MODE === 'light' ? 'light' : 'dark',
       currency: 'USD',
       isVesToForeign: false,
       rateMode: 'today',
@@ -641,6 +690,24 @@
     };
 
     const SYMBOLS = { USD: '$', EUR: '€', USDT: '₮', BRL: 'R$', COP: 'COL$', ARS: 'ARS$', CUSTOM: '★' };
+
+    function applyThemeMode(mode) {
+      STATE.themeMode = mode === 'light' ? 'light' : 'dark';
+      const isLight = STATE.themeMode === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      localStorage.setItem('daycambio_theme_mode', STATE.themeMode);
+
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.textContent = isLight ? 'CLARO' : 'OSCURO';
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#eef2f7' : '#04050a');
+    }
+
+    function toggleThemeMode() {
+      applyThemeMode(STATE.themeMode === 'light' ? 'dark' : 'light');
+      toast(STATE.themeMode === 'light' ? 'Tema claro activado' : 'Tema oscuro activado');
+    }
 
     function hexToRgb(hex) {
       const clean = hex.replace('#', '');
@@ -867,9 +934,10 @@
     async function renderReceiptCanvas() {
       const card = document.getElementById('receipt-card');
       if (!card || typeof html2canvas === 'undefined') return null;
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--receipt-capture').trim() || '#070a14';
       return html2canvas(card, {
         scale: 2,
-        backgroundColor: '#070a14',
+        backgroundColor: bg,
         useCORS: true
       });
     }
@@ -920,6 +988,7 @@
       });
     }
 
+    applyThemeMode(SAVED_MODE);
     setNeon(SAVED_THEME);
     renderTicker();
     calculate();
