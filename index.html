@@ -15,9 +15,10 @@
     :root {
       --bg: #04050a;
       --neon: #00f5d4;
-      --neon-2: #9b5de5;
-      --glow: rgba(0, 245, 212, 0.22);
-      --panel: rgba(12, 16, 28, 0.82);
+      --neon-soft: rgba(0, 245, 212, 0.14);
+      --neon-mid: rgba(0, 245, 212, 0.34);
+      --glow: rgba(0, 245, 212, 0.28);
+      --panel: rgba(12, 16, 28, 0.84);
       --line: rgba(255, 255, 255, 0.14);
       --muted: #94a3b8;
     }
@@ -30,18 +31,20 @@
       font-family: 'Inter', system-ui, sans-serif;
       color: #eef2ff;
       background:
-        conic-gradient(from 140deg at 50% 32%, color-mix(in srgb, var(--neon-2) 24%, transparent), color-mix(in srgb, var(--neon) 20%, transparent), rgba(241, 91, 181, 0.12), color-mix(in srgb, var(--neon-2) 24%, transparent)),
+        radial-gradient(circle at 50% 22%, var(--neon-soft), transparent 52%),
+        radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--neon) 10%, transparent), transparent 55%),
         var(--bg);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow-x: hidden;
+      transition: background 0.25s ease;
     }
 
     /* Ticker superior vivo */
     .ticker {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(0, 0, 0, 0.52);
+      border-bottom: 1px solid var(--neon-mid);
+      background: rgba(0, 0, 0, 0.56);
       backdrop-filter: blur(12px);
       padding: 10px 0;
       overflow: hidden;
@@ -84,8 +87,8 @@
       height: 42px;
       border-radius: 14px;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 0 20px var(--glow);
+      border: 1px solid var(--neon);
+      box-shadow: 0 0 22px var(--glow);
     }
     .brand-icon { object-fit: cover; background: rgba(255, 255, 255, 0.06); }
     .brand-fallback {
@@ -93,7 +96,7 @@
       font-weight: 900;
       font-size: 14px;
       color: #04050a;
-      background: linear-gradient(135deg, var(--neon), var(--neon-2));
+      background: var(--neon);
     }
     .hud-head .tag {
       font-size: 10px;
@@ -117,14 +120,14 @@
       padding: 7px 12px;
       border-radius: 4px 14px 4px 14px;
       border: 1px solid var(--neon);
-      background: color-mix(in srgb, var(--neon) 12%, transparent);
+      background: var(--neon-soft);
       color: var(--neon);
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    /* Dial central interactivo */
+    /* Dial central interactivo: anillo completo del color elegido */
     .dial-wrap {
       position: relative;
       display: grid;
@@ -135,21 +138,20 @@
       width: min(324px, 88vw);
       height: min(324px, 88vw);
       border-radius: 50%;
-      background:
-        radial-gradient(circle, #060912 58%, transparent 59%),
-        conic-gradient(var(--neon) 0deg 130deg, var(--neon-2) 130deg 260deg, rgba(255,255,255,0.14) 260deg 360deg);
+      background: var(--neon);
+      padding: 12px;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 54px var(--glow), inset 0 0 28px rgba(155, 93, 229, 0.24);
-      transition: box-shadow 0.25s ease;
+      box-shadow: 0 0 58px var(--glow), 0 0 18px var(--neon-mid);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
     }
     .dial-core {
-      width: calc(100% - 56px);
-      height: calc(100% - 56px);
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       background: var(--panel);
       backdrop-filter: blur(22px);
-      border: 1px solid var(--line);
+      border: 1px solid var(--neon-mid);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -191,7 +193,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--neon-mid);
       width: 182px;
     }
     .amount-box span {
@@ -224,7 +226,7 @@
       min-width: 54px;
       padding: 9px 8px;
       border-radius: 14px 4px 14px 4px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--neon-mid);
       background: rgba(255, 255, 255, 0.04);
       color: #cbd5e1;
       font-size: 11px;
@@ -235,6 +237,7 @@
       border-color: var(--neon);
       color: #04050a;
       background: var(--neon);
+      box-shadow: 0 0 18px var(--glow);
     }
 
     /* Cápsulas de estado */
@@ -246,8 +249,8 @@
     .cap {
       padding: 11px 14px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--neon-soft);
+      border: 1px solid var(--neon-mid);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -264,11 +267,17 @@
       gap: 12px;
     }
     .dot {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.45);
       cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dot.active {
+      border-color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 16px var(--neon);
     }
 
     /* Barra inferior tipo comando */
@@ -280,8 +289,9 @@
       max-width: 420px;
       padding: 8px;
       border-radius: 999px;
-      background: rgba(9, 13, 24, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 13, 24, 0.92);
+      border: 1px solid var(--neon-mid);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 24px var(--neon-soft);
       backdrop-filter: blur(20px);
       display: flex;
       justify-content: space-around;
@@ -306,10 +316,11 @@
       padding: 8px 12px;
     }
     .cmd-bar .go {
-      background: linear-gradient(90deg, var(--neon), var(--neon-2));
+      background: var(--neon);
       color: #04050a;
       font-weight: 900;
       padding: 9px 14px;
+      box-shadow: 0 0 16px var(--glow);
     }
 
     /* Modales */
@@ -331,8 +342,8 @@
       border-radius: 24px;
       padding: 18px;
       background: #0c101d;
-      border: 1px solid var(--line);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      border: 1px solid var(--neon-mid);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 28px var(--neon-soft);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -353,7 +364,7 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--neon-mid);
       background: rgba(255,255,255,0.05);
       color: #fff;
       font-size: 15px;
@@ -375,7 +386,7 @@
       border: 0;
       padding: 11px;
       border-radius: 12px;
-      background: linear-gradient(90deg, var(--neon), var(--neon-2));
+      background: var(--neon);
       color: #04050a;
       font-weight: 900;
       font-size: 13px;
@@ -410,8 +421,8 @@
       padding: 18px;
       border-radius: 18px;
       text-align: center;
-      background: linear-gradient(155deg, color-mix(in srgb, var(--neon) 16%, #0c101d), color-mix(in srgb, var(--neon-2) 18%, #070a14));
-      border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent);
+      background: linear-gradient(160deg, var(--neon-soft), #070a14);
+      border: 1px solid var(--neon);
     }
     .receipt-brand {
       display: flex;
@@ -511,10 +522,10 @@
     </div>
 
     <div class="palette">
-      <button class="dot" style="background:#00f5d4" onclick="setNeon('#00f5d4','#9b5de5','rgba(0,245,212,0.22)')" aria-label="Turquesa"></button>
-      <button class="dot" style="background:#a855f7" onclick="setNeon('#a855f7','#ec4899','rgba(168,85,247,0.26)')" aria-label="Morado"></button>
-      <button class="dot" style="background:#ec4899" onclick="setNeon('#ec4899','#8b5cf6','rgba(236,72,153,0.26)')" aria-label="Rosado"></button>
-      <button class="dot" style="background:#38bdf8" onclick="setNeon('#38bdf8','#2563eb','rgba(56,189,248,0.24)')" aria-label="Azul"></button>
+      <button class="dot active" data-color="#00f5d4" style="background:#00f5d4" onclick="setNeon('#00f5d4', this)" aria-label="Turquesa"></button>
+      <button class="dot" data-color="#a855f7" style="background:#a855f7" onclick="setNeon('#a855f7', this)" aria-label="Morado"></button>
+      <button class="dot" data-color="#ec4899" style="background:#ec4899" onclick="setNeon('#ec4899', this)" aria-label="Rosado"></button>
+      <button class="dot" data-color="#38bdf8" style="background:#38bdf8" onclick="setNeon('#38bdf8', this)" aria-label="Azul"></button>
     </div>
   </main>
 
@@ -609,6 +620,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const SAVED_THEME = localStorage.getItem('daycambio_neon') || '#00f5d4';
+
     const STATE = {
       currency: 'USD',
       isVesToForeign: false,
@@ -629,6 +642,26 @@
 
     const SYMBOLS = { USD: '$', EUR: '€', USDT: '₮', BRL: 'R$', COP: 'COL$', ARS: 'ARS$', CUSTOM: '★' };
 
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const n = Number.parseInt(clean, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function setNeon(hex, btnEl = null) {
+      const { r, g, b } = hexToRgb(hex);
+      const root = document.documentElement.style;
+      root.setProperty('--neon', hex);
+      root.setProperty('--neon-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
+      root.setProperty('--neon-mid', `rgba(${r}, ${g}, ${b}, 0.36)`);
+      root.setProperty('--glow', `rgba(${r}, ${g}, ${b}, 0.30)`);
+      localStorage.setItem('daycambio_neon', hex);
+
+      document.querySelectorAll('.palette .dot').forEach((d) => {
+        d.classList.toggle('active', btnEl ? d === btnEl : d.dataset.color?.toLowerCase() === hex.toLowerCase());
+      });
+    }
+
     function parseNum(v) {
       const n = Number.parseFloat(String(v || '').trim().replace(',', '.'));
       return Number.isFinite(n) && n >= 0 ? n : 0;
@@ -642,12 +675,6 @@
       el.style.display = 'block';
       clearTimeout(window._t);
       window._t = setTimeout(() => (el.style.display = 'none'), 2400);
-    }
-    function setNeon(n1, n2, g) {
-      const r = document.documentElement.style;
-      r.setProperty('--neon', n1);
-      r.setProperty('--neon-2', n2);
-      r.setProperty('--glow', g);
     }
     function fitResultSize(el, text) {
       el.classList.remove('is-long', 'is-very-long');
@@ -837,30 +864,50 @@
       openModal('modal-receipt');
     }
 
-    function downloadReceipt() {
-      if (typeof html2canvas === 'undefined') return toast('html2canvas no disponible');
-      html2canvas(document.getElementById('receipt-card'), { scale: 2 }).then((c) => {
-        const a = document.createElement('a');
-        a.download = 'DayCambio-Comprobante.png';
-        a.href = c.toDataURL('image/png');
-        a.click();
-        toast('Recibo descargado');
+    async function renderReceiptCanvas() {
+      const card = document.getElementById('receipt-card');
+      if (!card || typeof html2canvas === 'undefined') return null;
+      return html2canvas(card, {
+        scale: 2,
+        backgroundColor: '#070a14',
+        useCORS: true
       });
     }
 
-    function shareReceipt() {
-      if (typeof html2canvas === 'undefined') return downloadReceipt();
-      html2canvas(document.getElementById('receipt-card'), { scale: 2 }).then((c) => {
-        c.toBlob(async (blob) => {
-          if (!blob) return downloadReceipt();
-          const file = new File([blob], 'DayCambio-Comprobante.png', { type: 'image/png' });
-          if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ files: [file], title: 'DayCambio' });
-          } else {
-            downloadReceipt();
-          }
-        }, 'image/png');
+    function downloadReceipt() {
+      renderReceiptCanvas().then((canvas) => {
+        if (!canvas) return toast('No se pudo generar la imagen');
+        const link = document.createElement('a');
+        link.download = 'DayCambio-Comprobante.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        toast('PNG descargado; adjúntalo en WhatsApp');
       });
+    }
+
+    async function shareReceipt() {
+      try {
+        const canvas = await renderReceiptCanvas();
+        if (!canvas) return toast('No se pudo generar la imagen');
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) return downloadReceipt();
+
+        const file = new File([blob], 'DayCambio-Comprobante.png', { type: 'image/png' });
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({
+            files: [file],
+            title: 'DayCambio'
+          });
+          toast('Comprobante listo para enviar');
+        } else {
+          downloadReceipt();
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        downloadReceipt();
+      }
     }
 
     document.addEventListener('click', (e) => {
@@ -873,6 +920,7 @@
       });
     }
 
+    setNeon(SAVED_THEME);
     renderTicker();
     calculate();
     fetchRates(false);
