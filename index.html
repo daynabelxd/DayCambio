@@ -1,662 +1,881 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>DayCambio · Conversor de divisas a bolívares</title>
-    <meta name="description" content="Convierte USD, EUR, USDT y divisas regionales a bolívares con tasas BCV, comisiones e IGTF."/>
-    <link rel="manifest" href="manifest.json"/>
-    <meta name="theme-color" content="#070d14"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayCambio · Conversor de divisas a bolívares</title>
+  <meta name="description" content="Convierte USD, EUR, USDT y divisas regionales a bolívares con tasas BCV, comisiones e IGTF." />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#04050a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #04050a;
+      --neon: #00f5d4;
+      --neon-2: #9b5de5;
+      --glow: rgba(0, 245, 212, 0.22);
+      --panel: rgba(12, 16, 28, 0.82);
+      --line: rgba(255, 255, 255, 0.14);
+      --muted: #94a3b8;
+    }
 
-    <!-- Fuente Inter & Tailwind CSS -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    <!-- Lucide Icons & HTML2Canvas -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #eef2ff;
+      background:
+        conic-gradient(from 140deg at 50% 32%, color-mix(in srgb, var(--neon-2) 24%, transparent), color-mix(in srgb, var(--neon) 20%, transparent), rgba(241, 91, 181, 0.12), color-mix(in srgb, var(--neon-2) 24%, transparent)),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Inter"', 'sans-serif'],
-                        mono: ['"Inter"', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
+    /* Ticker superior vivo */
+    .ticker {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(12px);
+      padding: 10px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .ticker-track {
+      display: inline-flex;
+      gap: 28px;
+      animation: scrollX 22s linear infinite;
+    }
+    .ticker span i { color: var(--neon); font-style: normal; }
+    @keyframes scrollX {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
 
-    <style>
-        :root {
-            --dc-accent: #a855f7;
-            --dc-accent-glow: rgba(168, 85, 247, 0.25);
-        }
+    /* Escenario principal */
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
-        body, input, button, select, textarea, .dc-num, .font-mono {
-            font-family: 'Inter', sans-serif !important;
-        }
+    .hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .brand-icon, .brand-fallback {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 20px var(--glow);
+    }
+    .brand-icon { object-fit: cover; background: rgba(255, 255, 255, 0.06); }
+    .brand-fallback {
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #04050a;
+      background: linear-gradient(135deg, var(--neon), var(--neon-2));
+    }
+    .hud-head .tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--neon);
+      font-weight: 800;
+    }
+    .hud-head h1 {
+      margin: 2px 0 0;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+    .head-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .mode-pill {
+      padding: 7px 12px;
+      border-radius: 4px 14px 4px 14px;
+      border: 1px solid var(--neon);
+      background: color-mix(in srgb, var(--neon) 12%, transparent);
+      color: var(--neon);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-        body {
-            background-color: #0b0f19;
-            color: #f3f4f6;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-            -webkit-font-smoothing: antialiased;
-        }
+    /* Dial central interactivo */
+    .dial-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 6px 0;
+    }
+    .ring {
+      width: min(324px, 88vw);
+      height: min(324px, 88vw);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #060912 58%, transparent 59%),
+        conic-gradient(var(--neon) 0deg 130deg, var(--neon-2) 130deg 260deg, rgba(255,255,255,0.14) 260deg 360deg);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 54px var(--glow), inset 0 0 28px rgba(155, 93, 229, 0.24);
+      transition: box-shadow 0.25s ease;
+    }
+    .dial-core {
+      width: calc(100% - 56px);
+      height: calc(100% - 56px);
+      border-radius: 50%;
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 16px;
+      gap: 4px;
+      overflow: hidden;
+    }
+    .dial-core small {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .dial-core .num {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .dial-core .num.is-long { font-size: 21px; }
+    .dial-core .num.is-very-long { font-size: 16px; }
+    .dial-core .rate-ref {
+      font-size: 11px;
+      color: var(--neon);
+      font-weight: 700;
+    }
+    .amount-box {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 182px;
+    }
+    .amount-box span {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--neon);
+      flex-shrink: 0;
+    }
+    .amount-box input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      font-family: inherit;
+    }
 
-        body.light {
-            background-color: #f1f5f9;
-            color: #0f172a;
-        }
+    /* Selector orbital de monedas */
+    .orbit-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .curr-node {
+      flex: 1 0 auto;
+      min-width: 54px;
+      padding: 9px 8px;
+      border-radius: 14px 4px 14px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .curr-node.active {
+      border-color: var(--neon);
+      color: #04050a;
+      background: var(--neon);
+    }
 
-        .dc-glass {
-            background: rgba(22, 28, 45, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-            border-radius: 20px;
-        }
+    /* Cápsulas de estado */
+    .capsules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cap {
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .cap strong { color: var(--neon); font-variant-numeric: tabular-nums; }
 
-        body.light .dc-glass {
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(226, 232, 240, 0.9);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-        }
+    /* Paleta neón */
+    .palette {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+    }
 
-        .dc-glass-soft {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 14px;
-        }
+    /* Barra inferior tipo comando */
+    .cmd-bar {
+      position: sticky;
+      bottom: 12px;
+      margin: 0 auto 12px;
+      width: calc(100% - 24px);
+      max-width: 420px;
+      padding: 8px;
+      border-radius: 999px;
+      background: rgba(9, 13, 24, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 4px;
+    }
+    .cmd-bar button {
+      border: 0;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cmd-bar .wa {
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      padding: 8px 12px;
+    }
+    .cmd-bar .go {
+      background: linear-gradient(90deg, var(--neon), var(--neon-2));
+      color: #04050a;
+      font-weight: 900;
+      padding: 9px 14px;
+    }
 
-        body.light .dc-glass-soft {
-            background: rgba(241, 245, 249, 0.85);
-            border: 1px solid rgba(226, 232, 240, 0.9);
-        }
-
-        .dc-dot {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: transform 0.15s ease;
-            border: 2px solid transparent;
-        }
-
-        .dc-dot.is-active {
-            border-color: #ffffff;
-            box-shadow: 0 0 10px var(--dc-accent);
-            transform: scale(1.15);
-        }
-
-        .dc-icon-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #e5e7eb;
-            cursor: pointer;
-        }
-
-        body.light .dc-icon-btn {
-            background: rgba(0, 0, 0, 0.04);
-            border-color: rgba(0, 0, 0, 0.08);
-            color: #374151;
-        }
-
-        .dc-tab {
-            padding: 6px 14px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #9ca3af;
-            cursor: pointer;
-        }
-
-        body.light .dc-tab {
-            background: rgba(0, 0, 0, 0.04);
-            border-color: rgba(0, 0, 0, 0.08);
-            color: #6b7280;
-        }
-
-        .dc-tab.is-active {
-            background: var(--dc-accent) !important;
-            color: #ffffff !important;
-            border-color: var(--dc-accent) !important;
-        }
-
-        .dc-switch {
-            width: 42px;
-            height: 22px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.15);
-            position: relative;
-            cursor: pointer;
-        }
-
-        body.light .dc-switch {
-            background: rgba(0, 0, 0, 0.15);
-        }
-
-        .dc-switch.is-checked {
-            background: var(--dc-accent);
-        }
-
-        .dc-switch-knob {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #ffffff;
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            transition: transform 0.15s ease;
-        }
-
-        .dc-switch.is-checked .dc-switch-knob {
-            transform: translateX(20px);
-        }
-
-        .dc-divider {
-            height: 1px;
-            background: rgba(255, 255, 255, 0.08);
-            width: 100%;
-        }
-
-        body.light .dc-divider {
-            background: rgba(0, 0, 0, 0.08);
-        }
-
-        .dc-amount {
-            background: transparent;
-            border: none;
-            outline: none;
-            font-size: 1.75rem;
-            font-weight: 700;
-            width: 100%;
-            color: currentColor;
-        }
-
-        .dc-num {
-            font-feature-settings: "tnum";
-            font-variant-numeric: tabular-nums;
-            font-weight: 700;
-        }
-
-        .dc-muted {
-            color: #9ca3af;
-        }
-
-        body.light .dc-muted {
-            color: #6b7280;
-        }
-
-        .dc-modal-backdrop {
-            background: rgba(0, 0, 0, 0.7);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.15s ease;
-        }
-
-        .dc-modal-backdrop.is-open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .dc-modal-content {
-            transform: scale(0.97);
-            transition: transform 0.15s ease;
-        }
-
-        .dc-modal-backdrop.is-open .dc-modal-content {
-            transform: scale(1);
-        }
-
-        .dc-receipt {
-            background: color-mix(in srgb, var(--dc-accent) 12%, #0f172a);
-            border: 1px solid color-mix(in srgb, var(--dc-accent) 35%, transparent);
-            box-shadow: 0 12px 30px var(--dc-accent-glow);
-            color: #f8fafc;
-        }
-
-        body.light .dc-receipt {
-            background: color-mix(in srgb, var(--dc-accent) 8%, #ffffff);
-            color: #0f172a;
-        }
-
-        #toast-container {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            pointer-events: none;
-        }
-
-        .dc-toast {
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid var(--dc-accent);
-            color: #ffffff;
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-            animation: fadeInOut 3s forwards;
-        }
-
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translateY(10px); }
-            15% { opacity: 1; transform: translateY(0); }
-            85% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(10px); }
-        }
-    </style>
+    /* Modales */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 24px;
+      padding: 18px;
+      background: #0c101d;
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { margin: 0; font-size: 17px; color: var(--neon); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .close-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+    }
+    .row strong { color: #fff; font-variant-numeric: tabular-nums; }
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      padding: 11px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--neon), var(--neon-2));
+      color: #04050a;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      border: 0;
+      padding: 11px;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-ghost {
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .receipt {
+      padding: 18px;
+      border-radius: 18px;
+      text-align: center;
+      background: linear-gradient(155deg, color-mix(in srgb, var(--neon) 16%, #0c101d), color-mix(in srgb, var(--neon-2) 18%, #070a14));
+      border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent);
+    }
+    .receipt-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .receipt-brand img {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .receipt-brand span {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--neon);
+      font-weight: 800;
+    }
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #0f172a;
+      border: 1px solid var(--neon);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+  </style>
 </head>
 <body>
 
-    <div class="relative z-10 flex min-h-screen flex-col items-center justify-between p-3 sm:p-5">
-        <div class="mx-auto flex w-full max-w-md flex-col gap-3.5">
+  <div class="ticker">
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
 
-            <!-- HEADER -->
-            <div class="relative flex items-center justify-between px-1 py-1">
-                <div class="flex items-center gap-3">
-                    <div class="dc-glass flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white/5 p-1 border border-white/10">
-                        <img id="app-logo" src="icon-192.png" alt="DayCambio Logo" class="h-full w-full object-contain rounded-lg" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect width=%2280%22 height=%2280%22 rx=%2216%22 fill=%22%23a855f7%22/><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-size=%2232%22 font-weight=%22bold%22>DC</text></svg>'">
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">DayCambio</h1>
-                        <p class="text-[10px] dc-muted font-medium">Tasas BCV &amp; Cripto Venezuela</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button id="theme-toggle" type="button" class="dc-icon-btn" title="Modo Claro/Oscuro" aria-label="Modo Claro/Oscuro" onclick="toggleDarkMode()">
-                        <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
-                        <i data-lucide="moon" class="h-4 w-4 block dark:hidden"></i>
-                    </button>
-                    <button id="menu-btn" type="button" onclick="openModal('modal-custom-rate')" class="dc-icon-btn" aria-label="Ajustes">
-                        <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 1. CONVERSOR Y CALCULADORA PRINCIPAL -->
-            <div class="dc-glass space-y-3.5 p-4 relative overflow-hidden border-purple-500/20">
-                <div class="dc-scroll flex gap-2 overflow-x-auto pb-1">
-                    <button type="button" onclick="selectTab('USD')" class="dc-tab is-active" id="tab-USD">USD</button>
-                    <button type="button" onclick="selectTab('EUR')" class="dc-tab" id="tab-EUR">EUR</button>
-                    <button type="button" onclick="selectTab('USDT')" class="dc-tab" id="tab-USDT">USDT</button>
-                    <button type="button" onclick="selectTab('BRL')" class="dc-tab" id="tab-BRL">BRL</button>
-                    <button type="button" onclick="selectTab('COP')" class="dc-tab" id="tab-COP">COP</button>
-                    <button type="button" onclick="selectTab('ARS')" class="dc-tab" id="tab-ARS">ARS</button>
-                    <button type="button" onclick="selectTab('CUSTOM')" class="dc-tab" id="tab-CUSTOM">Mi Tasa</button>
-                </div>
-
-                <div class="dc-glass-soft px-4 py-3 relative">
-                    <div class="dc-label flex justify-between text-xs font-medium dc-muted">
-                        <span id="input-label-text">Monto en USD</span>
-                        <span id="direction-indicator" class="text-[10px] bg-black/10 dark:bg-white/10 px-1.5 py-0.5 rounded text-gray-800 dark:text-gray-200">Divisa &#10140; Bs.</span>
-                    </div>
-                    <div class="mt-1 flex items-baseline gap-2">
-                        <span class="dc-num dc-muted text-xl font-bold" id="input-symbol">$</span>
-                        <input id="main-amount" class="dc-amount text-gray-900 dark:text-white" placeholder="0,00" inputmode="decimal" aria-label="Monto" value="" oninput="calculateConversion()"/>
-                    </div>
-                </div>
-
-                <!-- RESULTADO CONVERTIDO -->
-                <div class="min-w-0 pt-1">
-                    <div class="dc-label text-xs font-semibold dc-muted">Resultado Convertido</div>
-                    <div class="dc-num flex items-baseline gap-2 text-3xl font-extrabold text-gray-900 dark:text-white mt-0.5">
-                        <span class="dc-muted text-xl font-bold" id="result-symbol">Bs.</span>
-                        <span class="truncate" id="main-result">0,00</span>
-                    </div>
-
-                    <div class="flex items-center justify-between mt-1.5">
-                        <div class="dc-muted text-[11px] font-medium" id="update-date-label">Actualizado · Hoy</div>
-                        <div class="dc-muted text-[11px] bg-black/5 dark:bg-white/5 px-2 py-0.5 rounded" id="rate-reference-label">1 USD = 0,00 Bs.</div>
-                    </div>
-                </div>
-
-                <!-- DESGLOSE DE COMISIONES -->
-                <div class="dc-glass-soft p-3.5 space-y-2">
-                    <div class="dc-label text-xs font-semibold text-gray-700 dark:text-gray-300">Conversión y comisiones (Bs.)</div>
-
-                    <div class="space-y-1.5 text-xs">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="dc-muted">Transferencia bancaria (1%)</span>
-                            <strong class="dc-num text-sm text-gray-900 dark:text-white" id="fee-bank">Bs. 0,00</strong>
-                        </div>
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="dc-muted">Pago móvil (mín. Bs. 14,00)</span>
-                            <strong class="dc-num text-sm text-gray-900 dark:text-white" id="fee-mobile">Bs. 14,00</strong>
-                        </div>
-                        <div class="flex items-center justify-between gap-3 pt-0.5">
-                            <span class="dc-muted flex items-center gap-1">Incluir IGTF (3%)</span>
-                            <div class="flex items-center gap-2">
-                                <strong class="dc-num text-sm text-gray-900 dark:text-white" id="fee-igtf-val">Bs. 0,00</strong>
-                                <button type="button" id="switch-igtf" onclick="toggleIGTF()" class="dc-switch" aria-pressed="false" aria-label="IGTF">
-                                    <span class="dc-switch-knob"></span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dc-divider my-2"></div>
-
-                    <div class="flex items-end justify-between gap-3">
-                        <span class="dc-muted text-xs font-medium">Total con comisiones bancarias</span>
-                        <span class="dc-num text-base font-bold text-emerald-600 dark:text-emerald-400" id="total-with-fees">Bs. 0,00</span>
-                    </div>
-                </div>
-
-                <!-- ACCIONES RÁPIDAS -->
-                <div class="flex items-center justify-center gap-2.5 pt-1">
-                    <button type="button" onclick="invertDirection()" class="dc-icon-btn" title="Invertir" aria-label="Invertir">
-                        <i data-lucide="arrow-up-down" class="h-4 w-4"></i>
-                    </button>
-                    <button type="button" onclick="clearCalculator()" class="dc-icon-btn" title="Limpiar" aria-label="Limpiar">
-                        <i data-lucide="eraser" class="h-4 w-4"></i>
-                    </button>
-                    <button type="button" onclick="copyResult()" class="dc-icon-btn" title="Copiar" aria-label="Copiar">
-                        <i data-lucide="copy" class="h-4 w-4"></i>
-                    </button>
-                    <button type="button" onclick="fetchLatestRates(true)" class="dc-icon-btn" title="Actualizar" aria-label="Actualizar">
-                        <i data-lucide="refresh-cw" class="h-4 w-4" id="refresh-icon"></i>
-                    </button>
-                    <button type="button" onclick="generateReceipt()" class="dc-icon-btn" title="Recibo" aria-label="Recibo">
-                        <i data-lucide="share-2" class="h-4 w-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 2. TARJETAS PRINCIPALES DE TASAS Y SELECTOR FIN DE SEMANA -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between px-1">
-                    <span class="text-xs font-semibold dc-muted">Selección de Tasa BCV:</span>
-                    <button type="button" id="btn-toggle-proxima" onclick="toggleTasaProxima()" class="text-[11px] px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-400 font-bold border border-purple-500/30">
-                        Usando: Tasa Vigente (Hoy)
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('USD')">
-                        <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
-                            USD <span class="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-400">BCV</span>
-                        </div>
-                        <div class="dc-num mt-1 text-sm leading-tight text-emerald-600 dark:text-emerald-400 truncate" id="rate-usd">0,00</div>
-                        <div class="mt-1 text-[10px] dc-muted">= 1 USD</div>
-                    </div>
-
-                    <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('EUR')">
-                        <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
-                            EUR <span class="text-[9px] px-1 py-0.5 rounded bg-blue-500/20 text-blue-400">BCV</span>
-                        </div>
-                        <div class="dc-num mt-1 text-sm leading-tight text-blue-600 dark:text-blue-400 truncate" id="rate-eur">0,00</div>
-                        <div class="mt-1 text-[10px] dc-muted">= 1 EUR</div>
-                    </div>
-
-                    <div class="dc-glass px-3 py-2.5 cursor-pointer hover:border-purple-500/40 transition-all" onclick="selectTab('USDT')">
-                        <div class="dc-muted truncate text-[11px] font-semibold flex items-center justify-between">
-                            USDT <span class="text-[9px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">P2P</span>
-                        </div>
-                        <div class="dc-num mt-1 text-sm leading-tight text-amber-600 dark:text-amber-400 truncate" id="rate-usdt">0,00</div>
-                        <div class="mt-1 text-[10px] dc-muted">= 1 USDT</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. NAVEGACIÓN DE HERRAMIENTAS -->
-            <div class="grid grid-cols-4 gap-2">
-                <button type="button" onclick="openModal('modal-vuelto')" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="calculator" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Vuelto</span>
-                </button>
-                <button type="button" onclick="openModal('modal-calendar')" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="calendar" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Calendario</span>
-                </button>
-                <button type="button" onclick="openModal('modal-chart')" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="trending-up" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Historial</span>
-                </button>
-                <button type="button" onclick="openModal('modal-regional')" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="globe" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Regionales</span>
-                </button>
-                <button type="button" onclick="openModal('modal-intervencion')" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="shield-alert" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Intervención</span>
-                </button>
-                <button type="button" onclick="toggleTomorrowRate()" id="btn-tasa-manana" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="clock" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200" id="lbl-tasa-manana">Tasa Mañana</span>
-                </button>
-                <button type="button" onclick="openModal('modal-custom-rate')" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="sliders-vertical" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Mi Tasa</span>
-                </button>
-                <button type="button" onclick="generateReceipt()" class="dc-glass flex flex-col items-center gap-1.5 px-1 py-3">
-                    <i data-lucide="receipt" class="h-4 w-4" style="color:var(--dc-accent)"></i>
-                    <span class="text-[10px] font-semibold text-gray-800 dark:text-gray-200">Recibo</span>
-                </button>
-            </div>
-
-            <!-- 4. PALETA DE TEMAS NEÓN -->
-            <div class="dc-glass flex items-center justify-between px-4 py-2.5">
-                <div class="text-xs font-semibold dc-muted">Tema Neon:</div>
-                <div class="flex flex-1 items-center justify-center gap-3 px-2">
-                    <button type="button" title="Rosado" onclick="setAccentTheme('#ec4899')" class="dc-dot" style="background:#ec4899"></button>
-                    <button type="button" title="Morado" onclick="setAccentTheme('#a855f7')" class="dc-dot is-active" style="background:#a855f7"></button>
-                    <button type="button" title="Turquesa" onclick="setAccentTheme('#00f2fe')" class="dc-dot" style="background:#00f2fe"></button>
-                    <button type="button" title="Azul Rey" onclick="setAccentTheme('#2563eb')" class="dc-dot" style="background:#2563eb"></button>
-                </div>
-                <button type="button" onclick="openModal('modal-custom-rate')" class="dc-icon-btn !h-7 !w-7" title="Ajustar" aria-label="Ajustar">
-                    <i data-lucide="palette" class="h-3.5 w-3.5"></i>
-                </button>
-            </div>
-
-            <!-- FOOTER -->
-            <div class="dc-muted text-center text-[10px] tracking-wide pt-1">
-                App Creada por <strong class="text-gray-700 dark:text-gray-300">DR 2026</strong> · DayCambio v2.7
-            </div>
+  <main class="stage">
+    <div class="hud-head">
+      <div class="brand-lockup">
+        <img
+          src="icon-192.png"
+          alt="DayCambio"
+          class="brand-icon"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+        />
+        <div class="brand-fallback" style="display:none;">DC</div>
+        <div>
+          <div class="tag" id="status-tag">En vivo</div>
+          <h1>DayCambio</h1>
         </div>
+      </div>
+      <div class="head-actions">
+        <button class="mode-pill" type="button" id="btn-mode" onclick="toggleRateMode()">HOY</button>
+        <button class="mode-pill" type="button" onclick="invertDirection()" title="Invertir dirección">⇅</button>
+      </div>
     </div>
 
-    <!-- MODALES -->
-    <div id="modal-vuelto" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-vuelto')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-            <div class="flex items-center gap-2 text-purple-400 font-bold">
-                <i data-lucide="calculator" class="h-5 w-5"></i>
-                <h2>Calculadora de Vuelto</h2>
-            </div>
-            <div class="space-y-3 text-sm">
-                <div>
-                    <label class="dc-muted text-xs block mb-1">Monto de la cuenta ($ USD)</label>
-                    <input id="vuelto-bill" type="text" inputmode="decimal" placeholder="Ej: 15,50" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-gray-900 dark:text-white font-bold" oninput="calcVuelto()">
-                </div>
-                <div>
-                    <label class="dc-muted text-xs block mb-1">Cliente paga con ($ USD)</label>
-                    <input id="vuelto-paid" type="text" inputmode="decimal" placeholder="Ej: 20,00" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-gray-900 dark:text-white font-bold" oninput="calcVuelto()">
-                </div>
-                <div class="dc-glass-soft p-3 rounded-xl space-y-1">
-                    <div class="text-xs dc-muted">Vuelto a entregar:</div>
-                    <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400" id="vuelto-result-usd">$ 0,00 USD</div>
-                    <div class="text-xs text-purple-500 dark:text-purple-300" id="vuelto-result-bs">ó Bs. 0,00</div>
-                </div>
-            </div>
+    <div class="dial-wrap">
+      <div class="ring">
+        <div class="dial-core">
+          <small id="res-label">RESULTADO BS.</small>
+          <div class="num" id="main-result">0,00</div>
+          <div class="rate-ref" id="rate-ref">1 USD = 0,00 Bs.</div>
+          <div class="amount-box">
+            <span id="input-sym">$</span>
+            <input id="amount-input" type="text" inputmode="decimal" value="100" oninput="calculate()" aria-label="Monto" />
+          </div>
         </div>
+      </div>
     </div>
 
-    <div id="modal-calendar" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-calendar')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-            <div class="flex items-center gap-2 text-purple-400 font-bold">
-                <i data-lucide="calendar" class="h-5 w-5"></i>
-                <h2>Consulta Histórica BCV</h2>
-            </div>
-            <div class="space-y-3">
-                <div>
-                    <label class="dc-muted text-xs block mb-1">Selecciona una fecha del registro:</label>
-                    <input id="calendar-date-picker" type="date" class="w-full bg-black/10 dark:bg-white/10 border border-black/20 dark:border-white/20 rounded-xl px-3 py-2 text-gray-900 dark:text-white" onchange="lookupHistoricalRate()">
-                </div>
-                <div class="dc-glass-soft p-4 rounded-xl space-y-2 text-sm" id="calendar-result-box">
-                    <p class="dc-muted text-xs">Selecciona un día en el calendario para verificar la tasa oficial BCV registrada.</p>
-                </div>
-            </div>
-        </div>
+    <div class="orbit-bar">
+      <button class="curr-node active" id="tab-USD" type="button" onclick="selectCurrency('USD')">USD</button>
+      <button class="curr-node" id="tab-EUR" type="button" onclick="selectCurrency('EUR')">EUR</button>
+      <button class="curr-node" id="tab-USDT" type="button" onclick="selectCurrency('USDT')">USDT</button>
+      <button class="curr-node" id="tab-BRL" type="button" onclick="selectCurrency('BRL')">BRL</button>
+      <button class="curr-node" id="tab-COP" type="button" onclick="selectCurrency('COP')">COP</button>
+      <button class="curr-node" id="tab-ARS" type="button" onclick="selectCurrency('ARS')">ARS</button>
+      <button class="curr-node" id="tab-CUSTOM" type="button" onclick="selectCurrency('CUSTOM')">Mi Tasa</button>
     </div>
 
-    <div id="modal-chart" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-md p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-chart')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-            <div>
-                <div class="flex items-center gap-2 text-purple-400 font-bold text-lg">
-                    <i data-lucide="trending-up" class="h-5 w-5"></i>
-                    <h2>Historial y brecha cambiaria</h2>
-                </div>
-                <p id="history-subtitle" class="text-xs dc-muted mt-0.5">Estado actual del mercado cambiario</p>
-            </div>
-            <div class="dc-glass-soft space-y-2.5 p-3.5">
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="dc-muted">USD BCV</span>
-                    <strong class="dc-num text-sm text-emerald-600 dark:text-emerald-400" id="hist-usd-val">0,00 Bs</strong>
-                </div>
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="dc-muted">EUR BCV</span>
-                    <strong class="dc-num text-sm text-blue-600 dark:text-blue-400" id="hist-eur-val">0,00 Bs</strong>
-                </div>
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="dc-muted">USDT mercado</span>
-                    <strong class="dc-num text-sm text-amber-600 dark:text-amber-400" id="hist-usdt-val">0,00 Bs</strong>
-                </div>
-                <div class="dc-divider my-1"></div>
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="dc-muted">Brecha Euro vs BCV</span>
-                    <strong class="dc-num text-sm text-gray-900 dark:text-white" id="hist-gap-eur">+0.00%</strong>
-                </div>
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="dc-muted">Brecha USDT vs BCV</span>
-                    <strong class="dc-num text-sm text-gray-900 dark:text-white" id="hist-gap-usdt">+0.00%</strong>
-                </div>
-            </div>
-            <button type="button" class="w-full py-2.5 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500" onclick="closeModal('modal-chart')">Cerrar</button>
-        </div>
+    <div class="capsules">
+      <button class="cap" type="button" onclick="toggleIGTF()">
+        <span>IGTF (3%)</span>
+        <strong id="igtf-state">OFF</strong>
+      </button>
+      <button class="cap" type="button" onclick="openModal('modal-fees')">
+        <span>Comisión</span>
+        <strong id="fee-preview">Bs. 0,00</strong>
+      </button>
     </div>
 
-    <div id="modal-regional" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-regional')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-            <div class="flex items-center gap-2 text-purple-400 font-bold">
-                <i data-lucide="globe" class="h-5 w-5"></i>
-                <h2>Divisas Regionales</h2>
-            </div>
-            <div class="space-y-2 text-sm">
-                <div class="dc-glass-soft p-3 flex justify-between items-center">
-                    <div><div class="font-bold text-gray-900 dark:text-white">Real Brasileño (BRL)</div><div class="text-xs dc-muted">1 BRL a Bolívares</div></div>
-                    <div class="font-bold text-emerald-600 dark:text-emerald-400" id="reg-brl">158,42 Bs.</div>
-                </div>
-                <div class="dc-glass-soft p-3 flex justify-between items-center">
-                    <div><div class="font-bold text-gray-900 dark:text-white">Peso Colombiano (COP)</div><div class="text-xs dc-muted">1 COP a Bolívares</div></div>
-                    <div class="font-bold text-blue-600 dark:text-blue-400" id="reg-cop">0,2100 Bs.</div>
-                </div>
-                <div class="dc-glass-soft p-3 flex justify-between items-center">
-                    <div><div class="font-bold text-gray-900 dark:text-white">Peso Argentino (ARS)</div><div class="text-xs dc-muted">1 ARS a Bolívares</div></div>
-                    <div class="font-bold text-purple-500 dark:text-purple-400" id="reg-ars">0,7300 Bs.</div>
-                </div>
-            </div>
-        </div>
+    <div class="palette">
+      <button class="dot" style="background:#00f5d4" onclick="setNeon('#00f5d4','#9b5de5','rgba(0,245,212,0.22)')" aria-label="Turquesa"></button>
+      <button class="dot" style="background:#a855f7" onclick="setNeon('#a855f7','#ec4899','rgba(168,85,247,0.26)')" aria-label="Morado"></button>
+      <button class="dot" style="background:#ec4899" onclick="setNeon('#ec4899','#8b5cf6','rgba(236,72,153,0.26)')" aria-label="Rosado"></button>
+      <button class="dot" style="background:#38bdf8" onclick="setNeon('#38bdf8','#2563eb','rgba(56,189,248,0.24)')" aria-label="Azul"></button>
     </div>
+  </main>
 
-    <div id="modal-intervencion" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-intervencion')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-            <div class="flex items-center gap-2 text-purple-400 font-bold">
-                <i data-lucide="shield-alert" class="h-5 w-5"></i>
-                <h2>Intervención Bancaria BCV</h2>
-            </div>
-            <div class="dc-glass-soft p-4 rounded-xl space-y-2 text-xs leading-relaxed">
-                <div class="font-bold text-sm text-purple-400">Inyección de Divisas al Mercado</div>
-                <p class="dc-muted">El Banco Central de Venezuela coloca semanalmente divisas en la banca pública y privada para estabilizar la demanda cambiaria.</p>
-                <div class="pt-2 border-t border-black/10 dark:border-white/10 flex justify-between items-center text-gray-800 dark:text-gray-300">
-                    <span>Estado del Mercado:</span>
-                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold">Fluidez Normal</span>
-                </div>
-            </div>
-        </div>
+  <nav class="cmd-bar">
+    <button type="button" onclick="openModal('modal-vuelto')">Vuelto</button>
+    <button type="button" onclick="openModal('modal-history')">Historial</button>
+    <button type="button" onclick="openModal('modal-custom')">Mi Tasa</button>
+    <button class="wa" type="button" onclick="shareWhatsApp()">WhatsApp</button>
+    <button class="go" type="button" onclick="openReceipt()">Recibo</button>
+  </nav>
+
+  <!-- Modal Comisiones -->
+  <div class="modal-bg" id="modal-fees">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Desglose en Bolívares</h2>
+        <button class="close-btn" type="button" onclick="closeModal('modal-fees')">×</button>
+      </div>
+      <div class="row"><span>Base</span><strong id="f-base">Bs. 0,00</strong></div>
+      <div class="row"><span>Transferencia (1%)</span><strong id="f-bank">Bs. 0,00</strong></div>
+      <div class="row"><span>Pago Móvil (mín. 14)</span><strong id="f-pm">Bs. 14,00</strong></div>
+      <div class="row"><span>IGTF (3%)</span><strong id="f-igtf">Bs. 0,00</strong></div>
+      <div class="row"><span>Total c/ banco + IGTF</span><strong id="f-total">Bs. 0,00</strong></div>
     </div>
+  </div>
 
-    <div id="modal-custom-rate" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-custom-rate')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-            <div class="flex items-center gap-2 text-purple-400 font-bold">
-                <i data-lucide="sliders-vertical" class="h-5 w-5"></i>
-                <h2>Mi Tasa Personalizada</h2>
-            </div>
-            <div class="space-y-3 text-sm">
-                <div>
-                    <label class="dc-muted text-xs block mb-1">Valor en Bs. por 1 unidad</label>
-                    <input id="custom-rate-input" type="text" inputmode="decimal" placeholder="Ej: 900,00" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-gray-900 dark:text-white font-bold">
-                </div>
-                <button type="button" onclick="saveCustomRate()" class="w-full py-2.5 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500">
-                    Guardar tasa
-                </button>
-            </div>
-        </div>
+  <!-- Modal Vuelto -->
+  <div class="modal-bg" id="modal-vuelto">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Calculadora de Vuelto</h2>
+        <button class="close-btn" type="button" onclick="closeModal('modal-vuelto')">×</button>
+      </div>
+      <input class="field" id="v-bill" type="text" inputmode="decimal" placeholder="Cuenta en USD (ej: 15,50)" oninput="calcVuelto()" />
+      <input class="field" id="v-paid" type="text" inputmode="decimal" placeholder="Paga con USD (ej: 20,00)" oninput="calcVuelto()" />
+      <div class="row"><span>Vuelto USD</span><strong id="v-usd">$ 0,00</strong></div>
+      <div class="row"><span>Vuelto Bs.</span><strong id="v-bs">Bs. 0,00</strong></div>
     </div>
+  </div>
 
-    <!-- MODAL RECEIPT -->
-    <div id="modal-receipt" class="dc-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="dc-modal-content dc-glass w-full max-w-sm p-5 space-y-4 relative">
-            <button type="button" aria-label="Cerrar" onclick="closeModal('modal-receipt')" class="absolute top-4 right-4 dc-icon-btn !w-7 !h-7"><i data-lucide="x" class="h-4 w-4"></i></button>
-
-            <div id="receipt-card" class="dc-receipt p-5 rounded-2xl space-y-3 text-center">
-                <div class="flex items-center justify-center gap-2 border-b border-white/10 pb-3">
-                    <img src="icon-192.png" alt="DayCambio" class="h-6 w-6 object-contain">
-                    <span class="font-bold text-sm">DayCambio · Comprobante</span>
-                </div>
-                <div class="text-xs dc-muted">Monto convertido</div>
-                <div id="receipt-amount" class="text-3xl font-extrabold dc-num">Bs. 0,00</div>
-                <div id="receipt-details" class="text-xs dc-muted leading-relaxed"></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="shareReceiptImage()" class="py-2.5 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500 text-sm">
-                    Compartir
-                </button>
-                <button type="button" onclick="downloadReceiptImage()" class="py-2.5 rounded-xl font-bold bg-white/10 hover:bg-white/15 text-sm">
-                    Descargar PNG
-                </button>
-            </div>
-        </div>
+  <!-- Modal Historial -->
+  <div class="modal-bg" id="modal-history">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Brecha Cambiaria</h2>
+        <button class="close-btn" type="button" onclick="closeModal('modal-history')">×</button>
+      </div>
+      <div class="row"><span>USD BCV</span><strong id="h-usd">0,00 Bs.</strong></div>
+      <div class="row"><span>EUR BCV</span><strong id="h-eur">0,00 Bs.</strong></div>
+      <div class="row"><span>USDT P2P</span><strong id="h-usdt">0,00 Bs.</strong></div>
+      <div class="row"><span>Brecha EUR / BCV</span><strong id="h-gap-eur">0%</strong></div>
+      <div class="row"><span>Brecha USDT / BCV</span><strong id="h-gap-usdt">0%</strong></div>
+      <button class="btn-primary" type="button" onclick="fetchRates(true)">Actualizar tasas</button>
     </div>
+  </div>
 
-    <div id="toast-container" aria-live="polite"></div>
+  <!-- Modal Mi Tasa -->
+  <div class="modal-bg" id="modal-custom">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Mi Tasa Personalizada</h2>
+        <button class="close-btn" type="button" onclick="closeModal('modal-custom')">×</button>
+      </div>
+      <input class="field" id="custom-input" type="text" inputmode="decimal" placeholder="Ej: 900,00" />
+      <button class="btn-primary" type="button" onclick="saveCustomRate()">Guardar Mi Tasa</button>
+    </div>
+  </div>
 
-    <script src="app.js" defer></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
+  <!-- Modal Recibo -->
+  <div class="modal-bg" id="modal-receipt">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Comprobante</h2>
+        <button class="close-btn" type="button" onclick="closeModal('modal-receipt')">×</button>
+      </div>
+      <div class="receipt" id="receipt-card">
+        <div class="receipt-brand">
+          <img src="icon-192.png" alt="DayCambio" onerror="this.style.display='none';" />
+          <span>DAYCAMBIO</span>
+        </div>
+        <div id="rcp-amount" style="font-size:28px;font-weight:900;margin:8px 0;overflow-wrap:anywhere;">Bs. 0,00</div>
+        <div id="rcp-meta" style="font-size:12px;color:#cbd5e1;"></div>
+      </div>
+      <button class="btn-whatsapp" type="button" onclick="shareWhatsApp()">Enviar por WhatsApp</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-primary" type="button" onclick="shareReceipt()">Compartir PNG</button>
+        <button class="btn-ghost" type="button" onclick="downloadReceipt()">Descargar PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STATE = {
+      currency: 'USD',
+      isVesToForeign: false,
+      rateMode: 'today',
+      igtf: false,
+      customRate: Number.parseFloat(localStorage.getItem('daycambio_custom_rate')) || 900.0,
+      rates: {
+        USD: 880.12,
+        EUR: 985.73,
+        USDT: 1002.65,
+        BRL: 158.42,
+        COP: 0.21,
+        ARS: 0.73,
+        CUSTOM: Number.parseFloat(localStorage.getItem('daycambio_custom_rate')) || 900.0
+      },
+      tomorrow: { USD: 885.0, EUR: 990.0 }
+    };
+
+    const SYMBOLS = { USD: '$', EUR: '€', USDT: '₮', BRL: 'R$', COP: 'COL$', ARS: 'ARS$', CUSTOM: '★' };
+
+    function parseNum(v) {
+      const n = Number.parseFloat(String(v || '').trim().replace(',', '.'));
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+    function fmt(n, d = 2) {
+      return (Number.isFinite(n) ? n : 0).toLocaleString('es-VE', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => (el.style.display = 'none'), 2400);
+    }
+    function setNeon(n1, n2, g) {
+      const r = document.documentElement.style;
+      r.setProperty('--neon', n1);
+      r.setProperty('--neon-2', n2);
+      r.setProperty('--glow', g);
+    }
+    function fitResultSize(el, text) {
+      el.classList.remove('is-long', 'is-very-long');
+      if (text.length >= 19) el.classList.add('is-very-long');
+      else if (text.length >= 14) el.classList.add('is-long');
+    }
+
+    function activeRate(c = STATE.currency) {
+      if (c === 'CUSTOM') return STATE.customRate;
+      if (STATE.rateMode === 'tomorrow' && (c === 'USD' || c === 'EUR')) return STATE.tomorrow[c];
+      return STATE.rates[c] || STATE.rates.USD;
+    }
+
+    function renderTicker() {
+      const items = [
+        `USD BCV <i>${fmt(activeRate('USD'))}</i>`,
+        `EUR BCV <i>${fmt(activeRate('EUR'))}</i>`,
+        `USDT P2P <i>${fmt(STATE.rates.USDT)}</i>`,
+        `BRL <i>${fmt(STATE.rates.BRL)}</i>`,
+        `COP <i>${fmt(STATE.rates.COP, 4)}</i>`,
+        `ARS <i>${fmt(STATE.rates.ARS, 4)}</i>`
+      ];
+      const html = [...items, ...items].map((t) => `<span>${t}</span>`).join('');
+      document.getElementById('ticker-track').innerHTML = html;
+    }
+
+    function selectCurrency(c) {
+      STATE.currency = c;
+      document.querySelectorAll('.curr-node').forEach((b) => b.classList.remove('active'));
+      document.getElementById(`tab-${c}`)?.classList.add('active');
+      calculate();
+    }
+
+    function invertDirection() {
+      STATE.isVesToForeign = !STATE.isVesToForeign;
+      calculate();
+    }
+
+    function toggleRateMode() {
+      STATE.rateMode = STATE.rateMode === 'today' ? 'tomorrow' : 'today';
+      document.getElementById('btn-mode').textContent = STATE.rateMode === 'today' ? 'HOY' : 'MAÑANA';
+      document.getElementById('status-tag').textContent = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
+      renderTicker();
+      calculate();
+    }
+
+    function toggleIGTF() {
+      STATE.igtf = !STATE.igtf;
+      document.getElementById('igtf-state').textContent = STATE.igtf ? 'ON' : 'OFF';
+      calculate();
+    }
+
+    function calculate() {
+      const amt = parseNum(document.getElementById('amount-input').value);
+      const rate = activeRate();
+      const resEl = document.getElementById('main-result');
+      document.getElementById('input-sym').textContent = STATE.isVesToForeign ? 'Bs.' : (SYMBOLS[STATE.currency] || '$');
+      document.getElementById('rate-ref').textContent = `1 ${STATE.currency} = ${fmt(rate, STATE.currency === 'COP' || STATE.currency === 'ARS' ? 4 : 2)} Bs.`;
+
+      if (STATE.isVesToForeign) {
+        const res = rate > 0 ? amt / rate : 0;
+        const formatted = `${SYMBOLS[STATE.currency] || ''} ${fmt(res)}`;
+        document.getElementById('res-label').textContent = `RESULTADO ${STATE.currency}`;
+        resEl.textContent = formatted;
+        fitResultSize(resEl, formatted);
+        document.getElementById('fee-preview').textContent = `${fmt(res)}`;
+        document.getElementById('f-base').textContent = formatted;
+        document.getElementById('f-bank').textContent = 'Bs. 0,00';
+        document.getElementById('f-pm').textContent = 'Bs. 14,00';
+        document.getElementById('f-igtf').textContent = 'Bs. 0,00';
+        document.getElementById('f-total').textContent = formatted;
+        return;
+      }
+
+      const base = amt * rate;
+      const bank = base * 0.01;
+      const pm = amt > 0 ? Math.max(base * 0.005, 14) : 14;
+      const igtf = STATE.igtf && ['USD', 'EUR', 'USDT'].includes(STATE.currency) ? base * 0.03 : 0;
+      const total = base + bank + igtf;
+      const formatted = `Bs. ${fmt(base)}`;
+
+      document.getElementById('res-label').textContent = 'RESULTADO BS.';
+      resEl.textContent = formatted;
+      fitResultSize(resEl, formatted);
+      document.getElementById('fee-preview').textContent = `Bs. ${fmt(bank + igtf)}`;
+      document.getElementById('f-base').textContent = formatted;
+      document.getElementById('f-bank').textContent = `Bs. ${fmt(bank)}`;
+      document.getElementById('f-pm').textContent = `Bs. ${fmt(pm)}`;
+      document.getElementById('f-igtf').textContent = `Bs. ${fmt(igtf)}`;
+      document.getElementById('f-total').textContent = `Bs. ${fmt(total)}`;
+    }
+
+    async function fetchRates(notify = false) {
+      try {
+        const res = await fetch('https://ve.dolarapi.com/v1/dolares', { cache: 'no-store' });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const bcv = data.find((d) => d.fuente === 'oficial' || d.key === 'oficial');
+        const par = data.find((d) => d.fuente === 'paralelo' || d.titulo?.toLowerCase().includes('paralelo'));
+        if (bcv?.promedio) {
+          const usd = Number(bcv.promedio);
+          STATE.rates.USD = usd;
+          STATE.rates.EUR = Number((usd * 1.12).toFixed(2));
+          STATE.rates.BRL = Number((usd * 0.18).toFixed(2));
+          STATE.rates.COP = Number((usd / 4150).toFixed(4));
+          STATE.rates.ARS = Number((usd / 1200).toFixed(4));
+          STATE.tomorrow.USD = Number((usd * 1.005).toFixed(2));
+          STATE.tomorrow.EUR = Number((STATE.rates.EUR * 1.005).toFixed(2));
         }
-    </script>
+        if (par?.promedio) STATE.rates.USDT = Number(par.promedio);
+        if (notify) toast('Tasas actualizadas');
+      } catch {
+        if (notify) toast('Sin conexión; usando respaldo');
+      }
+      renderTicker();
+      calculate();
+      fillModals();
+    }
+
+    function fillModals() {
+      const { USD, EUR, USDT } = STATE.rates;
+      document.getElementById('h-usd').textContent = `${fmt(USD)} Bs.`;
+      document.getElementById('h-eur').textContent = `${fmt(EUR)} Bs.`;
+      document.getElementById('h-usdt').textContent = `${fmt(USDT)} Bs.`;
+      document.getElementById('h-gap-eur').textContent = `${(((EUR / USD) - 1) * 100).toFixed(2)}%`;
+      document.getElementById('h-gap-usdt').textContent = `${(((USDT / USD) - 1) * 100).toFixed(2)}%`;
+    }
+
+    function calcVuelto() {
+      const diff = parseNum(document.getElementById('v-paid').value) - parseNum(document.getElementById('v-bill').value);
+      if (diff >= 0) {
+        document.getElementById('v-usd').textContent = `$ ${fmt(diff)}`;
+        document.getElementById('v-bs').textContent = `Bs. ${fmt(diff * activeRate('USD'))}`;
+      } else {
+        document.getElementById('v-usd').textContent = `Faltan $ ${fmt(Math.abs(diff))}`;
+        document.getElementById('v-bs').textContent = 'Insuficiente';
+      }
+    }
+
+    function saveCustomRate() {
+      const val = parseNum(document.getElementById('custom-input').value);
+      if (val > 0) {
+        STATE.customRate = val;
+        STATE.rates.CUSTOM = val;
+        localStorage.setItem('daycambio_custom_rate', String(val));
+        closeModal('modal-custom');
+        toast('Mi Tasa guardada');
+        calculate();
+      } else {
+        toast('Ingresa un monto válido');
+      }
+    }
+
+    function openModal(id) {
+      if (id === 'modal-custom') document.getElementById('custom-input').value = STATE.customRate;
+      fillModals();
+      document.getElementById(id)?.classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+    function buildWhatsAppText() {
+      const amt = parseNum(document.getElementById('amount-input').value);
+      const rate = activeRate();
+      const baseUnit = STATE.isVesToForeign ? 'Bs.' : STATE.currency;
+      const result = document.getElementById('main-result').textContent;
+      const totalFees = document.getElementById('f-total').textContent;
+      const mode = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
+      return [
+        '*DayCambio · Comprobante*',
+        `Base: ${fmt(amt)} ${baseUnit}`,
+        `Tasa (${mode}): ${fmt(rate)} Bs.`,
+        `Resultado: *${result}*`,
+        `Total c/ banco + IGTF: ${totalFees}`
+      ].join('\n');
+    }
+
+    function shareWhatsApp() {
+      const text = encodeURIComponent(buildWhatsAppText());
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openReceipt() {
+      const amt = parseNum(document.getElementById('amount-input').value);
+      document.getElementById('rcp-amount').textContent = document.getElementById('main-result').textContent;
+      document.getElementById('rcp-meta').textContent =
+        `Base: ${fmt(amt)} ${STATE.isVesToForeign ? 'Bs.' : STATE.currency} · Tasa: ${fmt(activeRate())} Bs.`;
+      openModal('modal-receipt');
+    }
+
+    function downloadReceipt() {
+      if (typeof html2canvas === 'undefined') return toast('html2canvas no disponible');
+      html2canvas(document.getElementById('receipt-card'), { scale: 2 }).then((c) => {
+        const a = document.createElement('a');
+        a.download = 'DayCambio-Comprobante.png';
+        a.href = c.toDataURL('image/png');
+        a.click();
+        toast('Recibo descargado');
+      });
+    }
+
+    function shareReceipt() {
+      if (typeof html2canvas === 'undefined') return downloadReceipt();
+      html2canvas(document.getElementById('receipt-card'), { scale: 2 }).then((c) => {
+        c.toBlob(async (blob) => {
+          if (!blob) return downloadReceipt();
+          const file = new File([blob], 'DayCambio-Comprobante.png', { type: 'image/png' });
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'DayCambio' });
+          } else {
+            downloadReceipt();
+          }
+        }, 'image/png');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList?.contains('modal-bg')) e.target.classList.remove('open');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderTicker();
+    calculate();
+    fetchRates(false);
+  </script>
 </body>
 </html>
