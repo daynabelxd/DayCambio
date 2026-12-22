@@ -1,8 +1,7 @@
-const CACHE_NAME = 'daycambio-v5';
+const CACHE_NAME = 'daycambio-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -46,6 +45,11 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       })
-      .catch(() => caches.match(req))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return Response.error();
+      })
   );
 });
