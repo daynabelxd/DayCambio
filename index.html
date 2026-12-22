@@ -58,7 +58,7 @@
       color: var(--text);
       background:
         radial-gradient(circle at 50% 22%, var(--neon-soft), transparent 52%),
-        radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--neon) 10%, transparent), transparent 55%),
+        radial-gradient(circle at 50% 88%, var(--neon-soft), transparent 58%),
         var(--bg);
       display: flex;
       flex-direction: column;
@@ -67,7 +67,6 @@
       transition: background 0.25s ease, color 0.2s ease;
     }
 
-    /* Ticker superior vivo */
     .ticker {
       border-bottom: 1px solid var(--neon-mid);
       background: var(--ticker-bg);
@@ -85,15 +84,12 @@
       animation: scrollX 22s linear infinite;
     }
     .ticker span i { color: var(--neon); font-style: normal; }
-    html.light .ticker span i {
-      filter: brightness(0.68) saturate(1.25);
-    }
+    html.light .ticker span i { filter: brightness(0.62) saturate(1.3); }
     @keyframes scrollX {
       from { transform: translateX(0); }
       to { transform: translateX(-50%); }
     }
 
-    /* Escenario principal */
     .stage {
       width: 100%;
       max-width: 440px;
@@ -121,6 +117,7 @@
     }
     .brand-icon { object-fit: cover; background: var(--surface-soft); }
     .brand-fallback {
+      display: none;
       place-items: center;
       font-weight: 900;
       font-size: 14px;
@@ -130,10 +127,11 @@
     .hud-head .tag {
       font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       color: var(--neon);
       font-weight: 800;
     }
+    html.light .hud-head .tag { filter: brightness(0.62) saturate(1.3); }
     .hud-head h1 {
       margin: 2px 0 0;
       font-size: 24px;
@@ -158,7 +156,6 @@
       cursor: pointer;
     }
 
-    /* Dial central interactivo: anillo completo del color elegido */
     .dial-wrap {
       position: relative;
       display: grid;
@@ -212,16 +209,36 @@
     }
     .dial-core .num.is-long { font-size: 21px; }
     .dial-core .num.is-very-long { font-size: 16px; }
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--neon-mid);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .copy-pill.copied {
+      background: var(--neon);
+      border-color: var(--neon);
+      color: var(--ink-on-neon);
+    }
     .dial-core .rate-ref {
       font-size: 11px;
       color: var(--neon);
       font-weight: 700;
+      margin-top: 2px;
     }
-    html.light .dial-core .rate-ref {
-      filter: brightness(0.68) saturate(1.25);
-    }
+    html.light .dial-core .rate-ref { filter: brightness(0.62) saturate(1.3); }
     .amount-box {
-      margin-top: 8px;
+      margin-top: 6px;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -249,7 +266,27 @@
       font-family: inherit;
     }
 
-    /* Selector orbital de monedas */
+    .presets {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+    .preset-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn:hover {
+      border-color: var(--neon);
+      color: var(--text-strong);
+    }
+
     .orbit-bar {
       display: flex;
       gap: 6px;
@@ -275,7 +312,6 @@
       box-shadow: 0 0 18px var(--glow);
     }
 
-    /* Cápsulas de estado */
     .capsules {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -295,9 +331,8 @@
       cursor: pointer;
     }
     .cap strong { color: var(--neon); font-variant-numeric: tabular-nums; }
-    html.light .cap strong { filter: brightness(0.68) saturate(1.25); }
+    html.light .cap strong { filter: brightness(0.62) saturate(1.3); }
 
-    /* Paleta neón */
     .palette {
       display: flex;
       justify-content: center;
@@ -317,7 +352,6 @@
       box-shadow: 0 0 16px var(--neon);
     }
 
-    /* Barra inferior tipo comando */
     .cmd-bar {
       position: sticky;
       bottom: 12px;
@@ -341,26 +375,19 @@
       color: var(--text);
       font-size: 11px;
       font-weight: 700;
-      padding: 8px 9px;
+      padding: 8px 10px;
       border-radius: 999px;
       cursor: pointer;
       font-family: inherit;
-    }
-    .cmd-bar .wa {
-      background: #16a34a;
-      color: #ffffff;
-      font-weight: 800;
-      padding: 8px 12px;
     }
     .cmd-bar .go {
       background: var(--neon);
       color: var(--ink-on-neon);
       font-weight: 900;
-      padding: 9px 14px;
+      padding: 9px 18px;
       box-shadow: 0 0 16px var(--glow);
     }
 
-    /* Modales */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -387,7 +414,7 @@
       gap: 12px;
     }
     .modal h2 { margin: 0; font-size: 17px; color: var(--neon); }
-    html.light .modal h2 { filter: brightness(0.68) saturate(1.25); }
+    html.light .modal h2 { filter: brightness(0.62) saturate(1.3); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; }
     .close-btn {
       border: 1px solid var(--line);
@@ -423,7 +450,7 @@
     .btn-primary {
       width: 100%;
       border: 0;
-      padding: 11px;
+      padding: 12px;
       border-radius: 12px;
       background: var(--neon);
       color: var(--ink-on-neon);
@@ -431,23 +458,12 @@
       font-size: 13px;
       cursor: pointer;
       font-family: inherit;
-    }
-    .btn-whatsapp {
-      width: 100%;
-      border: 0;
-      padding: 11px;
-      border-radius: 12px;
-      background: #16a34a;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      font-family: inherit;
+      box-shadow: 0 0 18px var(--glow);
     }
     .btn-ghost {
       width: 100%;
       border: 1px solid var(--line);
-      padding: 11px;
+      padding: 12px;
       border-radius: 12px;
       background: var(--surface-soft);
       color: var(--text-strong);
@@ -456,13 +472,17 @@
       cursor: pointer;
       font-family: inherit;
     }
+
     .receipt {
-      padding: 18px;
-      border-radius: 18px;
+      padding: 20px 18px;
+      border-radius: 20px;
       text-align: center;
       background: var(--receipt-bg);
-      border: 1px solid var(--neon);
+      border: 1.5px solid var(--neon);
       color: var(--text-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .receipt-brand {
       display: flex;
@@ -471,22 +491,37 @@
       gap: 8px;
     }
     .receipt-brand img {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       object-fit: cover;
     }
     .receipt-brand span {
       font-size: 11px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       color: var(--neon);
       font-weight: 800;
     }
-    html.light .receipt-brand span { filter: brightness(0.68) saturate(1.25); }
-    .receipt-meta {
-      font-size: 12px;
-      color: var(--muted);
+    html.light .receipt-brand span { filter: brightness(0.62) saturate(1.3); }
+    .receipt-amount {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      overflow-wrap: anywhere;
     }
+    .receipt-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .receipt-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .receipt-line { display: flex; justify-content: space-between; color: var(--muted); }
+    .receipt-line strong { color: var(--text-strong); }
+    .receipt-date { font-size: 10px; color: var(--muted); letter-spacing: 0.05em; }
+
     .toast {
       position: fixed;
       bottom: 84px;
@@ -514,22 +549,17 @@
   <main class="stage">
     <div class="hud-head">
       <div class="brand-lockup">
-        <img
-          src="icon-192.png"
-          alt="DayCambio"
-          class="brand-icon"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-        />
-        <div class="brand-fallback" style="display:none;">DC</div>
+        <img id="brand-img" src="icon-192.png" alt="DayCambio" class="brand-icon" />
+        <div id="brand-fallback" class="brand-fallback">DC</div>
         <div>
-          <div class="tag" id="status-tag">En vivo</div>
+          <div class="tag" id="status-tag">Respaldo</div>
           <h1>DayCambio</h1>
         </div>
       </div>
       <div class="head-actions">
-        <button class="mode-pill" type="button" id="btn-theme" onclick="toggleThemeMode()">OSCURO</button>
-        <button class="mode-pill" type="button" id="btn-mode" onclick="toggleRateMode()">HOY</button>
-        <button class="mode-pill" type="button" onclick="invertDirection()" title="Invertir dirección">⇅</button>
+        <button class="mode-pill" type="button" id="btn-theme">OSCURO</button>
+        <button class="mode-pill" type="button" id="btn-mode">HOY</button>
+        <button class="mode-pill" type="button" id="btn-invert" title="Invertir dirección">⇅</button>
       </div>
     </div>
 
@@ -538,58 +568,66 @@
         <div class="dial-core">
           <small id="res-label">RESULTADO BS.</small>
           <div class="num" id="main-result">0,00</div>
+          <button class="copy-pill" type="button" id="btn-copy" title="Copiar solo el resultado">
+            <span id="copy-label">Copiar resultado</span>
+          </button>
           <div class="rate-ref" id="rate-ref">1 USD = 0,00 Bs.</div>
           <div class="amount-box">
             <span id="input-sym">$</span>
-            <input id="amount-input" type="text" inputmode="decimal" value="100" oninput="calculate()" aria-label="Monto" />
+            <input id="amount-input" type="text" inputmode="decimal" value="1" aria-label="Monto" />
           </div>
         </div>
       </div>
     </div>
 
-    <div class="orbit-bar">
-      <button class="curr-node active" id="tab-USD" type="button" onclick="selectCurrency('USD')">USD</button>
-      <button class="curr-node" id="tab-EUR" type="button" onclick="selectCurrency('EUR')">EUR</button>
-      <button class="curr-node" id="tab-USDT" type="button" onclick="selectCurrency('USDT')">USDT</button>
-      <button class="curr-node" id="tab-BRL" type="button" onclick="selectCurrency('BRL')">BRL</button>
-      <button class="curr-node" id="tab-COP" type="button" onclick="selectCurrency('COP')">COP</button>
-      <button class="curr-node" id="tab-ARS" type="button" onclick="selectCurrency('ARS')">ARS</button>
-      <button class="curr-node" id="tab-CUSTOM" type="button" onclick="selectCurrency('CUSTOM')">Mi Tasa</button>
+    <div class="presets" id="presets">
+      <button class="preset-btn" type="button" data-val="1">1</button>
+      <button class="preset-btn" type="button" data-val="10">10</button>
+      <button class="preset-btn" type="button" data-val="50">50</button>
+      <button class="preset-btn" type="button" data-val="100">100</button>
+    </div>
+
+    <div class="orbit-bar" id="currency-bar">
+      <button class="curr-node active" data-curr="USD" type="button">USD</button>
+      <button class="curr-node" data-curr="EUR" type="button">EUR</button>
+      <button class="curr-node" data-curr="USDT" type="button">USDT</button>
+      <button class="curr-node" data-curr="BRL" type="button">BRL</button>
+      <button class="curr-node" data-curr="COP" type="button">COP</button>
+      <button class="curr-node" data-curr="ARS" type="button">ARS</button>
+      <button class="curr-node" data-curr="CUSTOM" type="button">Mi Tasa</button>
     </div>
 
     <div class="capsules">
-      <button class="cap" type="button" onclick="toggleIGTF()">
+      <button class="cap" type="button" id="btn-igtf">
         <span>IGTF (3%)</span>
         <strong id="igtf-state">OFF</strong>
       </button>
-      <button class="cap" type="button" onclick="openModal('modal-fees')">
+      <button class="cap" type="button" id="btn-fees">
         <span>Comisión</span>
         <strong id="fee-preview">Bs. 0,00</strong>
       </button>
     </div>
 
-    <div class="palette">
-      <button class="dot active" data-color="#00f5d4" style="background:#00f5d4" onclick="setNeon('#00f5d4', this)" aria-label="Turquesa"></button>
-      <button class="dot" data-color="#a855f7" style="background:#a855f7" onclick="setNeon('#a855f7', this)" aria-label="Morado"></button>
-      <button class="dot" data-color="#ec4899" style="background:#ec4899" onclick="setNeon('#ec4899', this)" aria-label="Rosado"></button>
-      <button class="dot" data-color="#38bdf8" style="background:#38bdf8" onclick="setNeon('#38bdf8', this)" aria-label="Azul"></button>
+    <div class="palette" id="palette">
+      <button class="dot active" data-color="#00f5d4" type="button" style="background:#00f5d4" aria-label="Turquesa"></button>
+      <button class="dot" data-color="#a855f7" type="button" style="background:#a855f7" aria-label="Morado"></button>
+      <button class="dot" data-color="#ec4899" type="button" style="background:#ec4899" aria-label="Rosado"></button>
+      <button class="dot" data-color="#38bdf8" type="button" style="background:#38bdf8" aria-label="Azul"></button>
     </div>
   </main>
 
   <nav class="cmd-bar">
-    <button type="button" onclick="openModal('modal-vuelto')">Vuelto</button>
-    <button type="button" onclick="openModal('modal-history')">Historial</button>
-    <button type="button" onclick="openModal('modal-custom')">Mi Tasa</button>
-    <button class="wa" type="button" onclick="shareWhatsApp()">WhatsApp</button>
-    <button class="go" type="button" onclick="openReceipt()">Recibo</button>
+    <button type="button" data-open="modal-vuelto">Vuelto</button>
+    <button type="button" data-open="modal-history">Historial</button>
+    <button type="button" data-open="modal-custom">Mi Tasa</button>
+    <button class="go" type="button" id="btn-receipt">Recibo</button>
   </nav>
 
-  <!-- Modal Comisiones -->
   <div class="modal-bg" id="modal-fees">
     <div class="modal">
       <div class="modal-head">
         <h2>Desglose en Bolívares</h2>
-        <button class="close-btn" type="button" onclick="closeModal('modal-fees')">×</button>
+        <button class="close-btn" type="button" data-close="modal-fees">×</button>
       </div>
       <div class="row"><span>Base</span><strong id="f-base">Bs. 0,00</strong></div>
       <div class="row"><span>Transferencia (1%)</span><strong id="f-bank">Bs. 0,00</strong></div>
@@ -599,67 +637,67 @@
     </div>
   </div>
 
-  <!-- Modal Vuelto -->
   <div class="modal-bg" id="modal-vuelto">
     <div class="modal">
       <div class="modal-head">
         <h2>Calculadora de Vuelto</h2>
-        <button class="close-btn" type="button" onclick="closeModal('modal-vuelto')">×</button>
+        <button class="close-btn" type="button" data-close="modal-vuelto">×</button>
       </div>
-      <input class="field" id="v-bill" type="text" inputmode="decimal" placeholder="Cuenta en USD (ej: 15,50)" oninput="calcVuelto()" />
-      <input class="field" id="v-paid" type="text" inputmode="decimal" placeholder="Paga con USD (ej: 20,00)" oninput="calcVuelto()" />
+      <input class="field" id="v-bill" type="text" inputmode="decimal" placeholder="Cuenta en USD (ej: 15,50)" />
+      <input class="field" id="v-paid" type="text" inputmode="decimal" placeholder="Paga con USD (ej: 20,00)" />
       <div class="row"><span>Vuelto USD</span><strong id="v-usd">$ 0,00</strong></div>
       <div class="row"><span>Vuelto Bs.</span><strong id="v-bs">Bs. 0,00</strong></div>
     </div>
   </div>
 
-  <!-- Modal Historial -->
   <div class="modal-bg" id="modal-history">
     <div class="modal">
       <div class="modal-head">
         <h2>Brecha Cambiaria</h2>
-        <button class="close-btn" type="button" onclick="closeModal('modal-history')">×</button>
+        <button class="close-btn" type="button" data-close="modal-history">×</button>
       </div>
       <div class="row"><span>USD BCV</span><strong id="h-usd">0,00 Bs.</strong></div>
       <div class="row"><span>EUR BCV</span><strong id="h-eur">0,00 Bs.</strong></div>
       <div class="row"><span>USDT P2P</span><strong id="h-usdt">0,00 Bs.</strong></div>
       <div class="row"><span>Brecha EUR / BCV</span><strong id="h-gap-eur">0%</strong></div>
       <div class="row"><span>Brecha USDT / BCV</span><strong id="h-gap-usdt">0%</strong></div>
-      <button class="btn-primary" type="button" onclick="fetchRates(true)">Actualizar tasas</button>
+      <button class="btn-primary" type="button" id="btn-refresh">Actualizar tasas</button>
     </div>
   </div>
 
-  <!-- Modal Mi Tasa -->
   <div class="modal-bg" id="modal-custom">
     <div class="modal">
       <div class="modal-head">
         <h2>Mi Tasa Personalizada</h2>
-        <button class="close-btn" type="button" onclick="closeModal('modal-custom')">×</button>
+        <button class="close-btn" type="button" data-close="modal-custom">×</button>
       </div>
       <input class="field" id="custom-input" type="text" inputmode="decimal" placeholder="Ej: 900,00" />
-      <button class="btn-primary" type="button" onclick="saveCustomRate()">Guardar Mi Tasa</button>
+      <button class="btn-primary" type="button" id="btn-save-custom">Guardar Mi Tasa</button>
     </div>
   </div>
 
-  <!-- Modal Recibo -->
   <div class="modal-bg" id="modal-receipt">
     <div class="modal">
       <div class="modal-head">
         <h2>Comprobante</h2>
-        <button class="close-btn" type="button" onclick="closeModal('modal-receipt')">×</button>
+        <button class="close-btn" type="button" data-close="modal-receipt">×</button>
       </div>
       <div class="receipt" id="receipt-card">
         <div class="receipt-brand">
-          <img src="icon-192.png" alt="DayCambio" onerror="this.style.display='none';" />
+          <img id="rcp-img" src="icon-192.png" alt="DayCambio" />
           <span>DAYCAMBIO</span>
         </div>
-        <div id="rcp-amount" style="font-size:28px;font-weight:900;margin:8px 0;overflow-wrap:anywhere;">Bs. 0,00</div>
+        <div id="rcp-amount" class="receipt-amount">Bs. 0,00</div>
         <div id="rcp-meta" class="receipt-meta"></div>
+        <div class="receipt-lines">
+          <div class="receipt-line"><span>Comisión / IGTF</span><strong id="rcp-fees">Bs. 0,00</strong></div>
+          <div class="receipt-line"><span>Total estimado</span><strong id="rcp-total">Bs. 0,00</strong></div>
+        </div>
+        <div id="rcp-date" class="receipt-date"></div>
       </div>
-      <button class="btn-whatsapp" type="button" onclick="shareWhatsApp()">Enviar por WhatsApp</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn-primary" type="button" onclick="shareReceipt()">Compartir PNG</button>
-        <button class="btn-ghost" type="button" onclick="downloadReceipt()">Descargar PNG</button>
+        <button class="btn-primary" type="button" id="btn-share-photo">Compartir foto</button>
+        <button class="btn-ghost" type="button" id="btn-download-photo">Descargar PNG</button>
       </div>
     </div>
   </div>
@@ -667,16 +705,23 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const SAVED_THEME = localStorage.getItem('daycambio_neon') || '#00f5d4';
-    const SAVED_MODE = localStorage.getItem('daycambio_theme_mode') || 'dark';
+    const ALLOWED_COLORS = ['#00f5d4', '#a855f7', '#ec4899', '#38bdf8'];
+    const SYMBOLS = { USD: '$', EUR: '€', USDT: '₮', BRL: 'R$', COP: 'COL$', ARS: 'ARS$', CUSTOM: '★' };
+
+    const rawColor = (localStorage.getItem('daycambio_neon') || '').toLowerCase();
+    const SAVED_THEME = ALLOWED_COLORS.includes(rawColor) ? rawColor : '#00f5d4';
+    const rawMode = localStorage.getItem('daycambio_theme_mode');
+    const SAVED_MODE = rawMode === 'light' ? 'light' : 'dark';
+    const savedCustom = Number.parseFloat(String(localStorage.getItem('daycambio_custom_rate') || '').replace(',', '.'));
 
     const STATE = {
-      themeMode: SAVED_MODE === 'light' ? 'light' : 'dark',
+      themeMode: SAVED_MODE,
       currency: 'USD',
       isVesToForeign: false,
       rateMode: 'today',
       igtf: false,
-      customRate: Number.parseFloat(localStorage.getItem('daycambio_custom_rate')) || 900.0,
+      syncStatus: 'Respaldo',
+      customRate: Number.isFinite(savedCustom) && savedCustom > 0 ? savedCustom : 900.0,
       rates: {
         USD: 880.12,
         EUR: 985.73,
@@ -684,29 +729,35 @@
         BRL: 158.42,
         COP: 0.21,
         ARS: 0.73,
-        CUSTOM: Number.parseFloat(localStorage.getItem('daycambio_custom_rate')) || 900.0
+        CUSTOM: Number.isFinite(savedCustom) && savedCustom > 0 ? savedCustom : 900.0
       },
       tomorrow: { USD: 885.0, EUR: 990.0 }
     };
 
-    const SYMBOLS = { USD: '$', EUR: '€', USDT: '₮', BRL: 'R$', COP: 'COL$', ARS: 'ARS$', CUSTOM: '★' };
-
-    function applyThemeMode(mode) {
-      STATE.themeMode = mode === 'light' ? 'light' : 'dark';
-      const isLight = STATE.themeMode === 'light';
-      document.documentElement.classList.toggle('light', isLight);
-      localStorage.setItem('daycambio_theme_mode', STATE.themeMode);
-
-      const btn = document.getElementById('btn-theme');
-      if (btn) btn.textContent = isLight ? 'CLARO' : 'OSCURO';
-
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#eef2f7' : '#04050a');
+    function parseNum(v) {
+      let s = String(v || '').trim().replace(/\s+/g, '');
+      if (!s) return 0;
+      if (s.includes(',') && s.includes('.')) {
+        s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      } else if (s.includes(',')) {
+        s = s.replace(',', '.');
+      } else if ((s.match(/\./g) || []).length > 1) {
+        s = s.replace(/\./g, '');
+      }
+      const n = Number.parseFloat(s);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
     }
 
-    function toggleThemeMode() {
-      applyThemeMode(STATE.themeMode === 'light' ? 'dark' : 'light');
-      toast(STATE.themeMode === 'light' ? 'Tema claro activado' : 'Tema oscuro activado');
+    function fmt(n, d = 2) {
+      return (Number.isFinite(n) ? n : 0).toLocaleString('es-VE', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
     function hexToRgb(hex) {
@@ -715,34 +766,35 @@
       return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
 
-    function setNeon(hex, btnEl = null) {
-      const { r, g, b } = hexToRgb(hex);
+    function setNeon(hex) {
+      const safe = ALLOWED_COLORS.includes(String(hex).toLowerCase()) ? hex.toLowerCase() : '#00f5d4';
+      const { r, g, b } = hexToRgb(safe);
       const root = document.documentElement.style;
-      root.setProperty('--neon', hex);
+      root.setProperty('--neon', safe);
       root.setProperty('--neon-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
       root.setProperty('--neon-mid', `rgba(${r}, ${g}, ${b}, 0.36)`);
       root.setProperty('--glow', `rgba(${r}, ${g}, ${b}, 0.30)`);
-      localStorage.setItem('daycambio_neon', hex);
-
-      document.querySelectorAll('.palette .dot').forEach((d) => {
-        d.classList.toggle('active', btnEl ? d === btnEl : d.dataset.color?.toLowerCase() === hex.toLowerCase());
+      localStorage.setItem('daycambio_neon', safe);
+      document.querySelectorAll('#palette .dot').forEach((d) => {
+        d.classList.toggle('active', d.dataset.color === safe);
       });
     }
 
-    function parseNum(v) {
-      const n = Number.parseFloat(String(v || '').trim().replace(',', '.'));
-      return Number.isFinite(n) && n >= 0 ? n : 0;
+    function applyThemeMode(mode) {
+      const isLight = mode === 'light';
+      STATE.themeMode = isLight ? 'light' : 'dark';
+      document.documentElement.classList.toggle('light', isLight);
+      localStorage.setItem('daycambio_theme_mode', STATE.themeMode);
+      document.getElementById('btn-theme').textContent = isLight ? 'CLARO' : 'OSCURO';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isLight ? '#eef2f7' : '#04050a');
     }
-    function fmt(n, d = 2) {
-      return (Number.isFinite(n) ? n : 0).toLocaleString('es-VE', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    function updateStatusTag() {
+      const modeText = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
+      document.getElementById('status-tag').textContent = `${STATE.syncStatus} · ${modeText}`;
     }
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window._t);
-      window._t = setTimeout(() => (el.style.display = 'none'), 2400);
-    }
+
     function fitResultSize(el, text) {
       el.classList.remove('is-long', 'is-very-long');
       if (text.length >= 19) el.classList.add('is-very-long');
@@ -764,54 +816,31 @@
         `COP <i>${fmt(STATE.rates.COP, 4)}</i>`,
         `ARS <i>${fmt(STATE.rates.ARS, 4)}</i>`
       ];
-      const html = [...items, ...items].map((t) => `<span>${t}</span>`).join('');
-      document.getElementById('ticker-track').innerHTML = html;
-    }
-
-    function selectCurrency(c) {
-      STATE.currency = c;
-      document.querySelectorAll('.curr-node').forEach((b) => b.classList.remove('active'));
-      document.getElementById(`tab-${c}`)?.classList.add('active');
-      calculate();
-    }
-
-    function invertDirection() {
-      STATE.isVesToForeign = !STATE.isVesToForeign;
-      calculate();
-    }
-
-    function toggleRateMode() {
-      STATE.rateMode = STATE.rateMode === 'today' ? 'tomorrow' : 'today';
-      document.getElementById('btn-mode').textContent = STATE.rateMode === 'today' ? 'HOY' : 'MAÑANA';
-      document.getElementById('status-tag').textContent = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
-      renderTicker();
-      calculate();
-    }
-
-    function toggleIGTF() {
-      STATE.igtf = !STATE.igtf;
-      document.getElementById('igtf-state').textContent = STATE.igtf ? 'ON' : 'OFF';
-      calculate();
+      const joined = [...items, ...items].map((t) => `<span>${t}</span>`).join('');
+      document.getElementById('ticker-track').innerHTML = joined;
     }
 
     function calculate() {
       const amt = parseNum(document.getElementById('amount-input').value);
       const rate = activeRate();
       const resEl = document.getElementById('main-result');
-      document.getElementById('input-sym').textContent = STATE.isVesToForeign ? 'Bs.' : (SYMBOLS[STATE.currency] || '$');
-      document.getElementById('rate-ref').textContent = `1 ${STATE.currency} = ${fmt(rate, STATE.currency === 'COP' || STATE.currency === 'ARS' ? 4 : 2)} Bs.`;
+      const sym = SYMBOLS[STATE.currency] || '$';
+      const decimals = STATE.currency === 'COP' || STATE.currency === 'ARS' ? 4 : 2;
+
+      document.getElementById('input-sym').textContent = STATE.isVesToForeign ? 'Bs.' : sym;
+      document.getElementById('rate-ref').textContent = `1 ${STATE.currency} = ${fmt(rate, decimals)} Bs.`;
 
       if (STATE.isVesToForeign) {
-        const res = rate > 0 ? amt / rate : 0;
-        const formatted = `${SYMBOLS[STATE.currency] || ''} ${fmt(res)}`;
+        const converted = rate > 0 ? amt / rate : 0;
+        const formatted = `${sym} ${fmt(converted)}`;
         document.getElementById('res-label').textContent = `RESULTADO ${STATE.currency}`;
         resEl.textContent = formatted;
         fitResultSize(resEl, formatted);
-        document.getElementById('fee-preview').textContent = `${fmt(res)}`;
+        document.getElementById('fee-preview').textContent = 'No aplica';
         document.getElementById('f-base').textContent = formatted;
-        document.getElementById('f-bank').textContent = 'Bs. 0,00';
-        document.getElementById('f-pm').textContent = 'Bs. 14,00';
-        document.getElementById('f-igtf').textContent = 'Bs. 0,00';
+        document.getElementById('f-bank').textContent = 'No aplica';
+        document.getElementById('f-pm').textContent = 'No aplica';
+        document.getElementById('f-igtf').textContent = 'No aplica';
         document.getElementById('f-total').textContent = formatted;
         return;
       }
@@ -834,10 +863,49 @@
       document.getElementById('f-total').textContent = `Bs. ${fmt(total)}`;
     }
 
+    async function copyResult() {
+      const value = document.getElementById('main-result').textContent.trim();
+      if (!value) return;
+      let ok = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+          ok = true;
+        }
+      } catch { ok = false; }
+
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      const btn = document.getElementById('btn-copy');
+      const label = document.getElementById('copy-label');
+      if (ok) {
+        btn.classList.add('copied');
+        label.textContent = 'Copiado';
+        toast(`Copiado: ${value}`);
+        clearTimeout(window._copyTimer);
+        window._copyTimer = setTimeout(() => {
+          btn.classList.remove('copied');
+          label.textContent = 'Copiar resultado';
+        }, 1600);
+      } else {
+        toast('No se pudo copiar');
+      }
+    }
+
     async function fetchRates(notify = false) {
       try {
         const res = await fetch('https://ve.dolarapi.com/v1/dolares', { cache: 'no-store' });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error('HTTP');
         const data = await res.json();
         const bcv = data.find((d) => d.fuente === 'oficial' || d.key === 'oficial');
         const par = data.find((d) => d.fuente === 'paralelo' || d.titulo?.toLowerCase().includes('paralelo'));
@@ -852,16 +920,19 @@
           STATE.tomorrow.EUR = Number((STATE.rates.EUR * 1.005).toFixed(2));
         }
         if (par?.promedio) STATE.rates.USDT = Number(par.promedio);
+        STATE.syncStatus = 'En vivo';
         if (notify) toast('Tasas actualizadas');
       } catch {
+        STATE.syncStatus = navigator.onLine ? 'Respaldo' : 'Sin red';
         if (notify) toast('Sin conexión; usando respaldo');
       }
+      updateStatusTag();
       renderTicker();
       calculate();
-      fillModals();
+      fillHistory();
     }
 
-    function fillModals() {
+    function fillHistory() {
       const { USD, EUR, USDT } = STATE.rates;
       document.getElementById('h-usd').textContent = `${fmt(USD)} Bs.`;
       document.getElementById('h-eur').textContent = `${fmt(EUR)} Bs.`;
@@ -881,106 +952,188 @@
       }
     }
 
-    function saveCustomRate() {
-      const val = parseNum(document.getElementById('custom-input').value);
-      if (val > 0) {
-        STATE.customRate = val;
-        STATE.rates.CUSTOM = val;
-        localStorage.setItem('daycambio_custom_rate', String(val));
-        closeModal('modal-custom');
-        toast('Mi Tasa guardada');
-        calculate();
-      } else {
-        toast('Ingresa un monto válido');
-      }
-    }
-
     function openModal(id) {
       if (id === 'modal-custom') document.getElementById('custom-input').value = STATE.customRate;
-      fillModals();
+      fillHistory();
       document.getElementById(id)?.classList.add('open');
     }
-    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
 
-    function buildWhatsAppText() {
-      const amt = parseNum(document.getElementById('amount-input').value);
-      const rate = activeRate();
-      const baseUnit = STATE.isVesToForeign ? 'Bs.' : STATE.currency;
-      const result = document.getElementById('main-result').textContent;
-      const totalFees = document.getElementById('f-total').textContent;
-      const mode = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
-      return [
-        '*DayCambio · Comprobante*',
-        `Base: ${fmt(amt)} ${baseUnit}`,
-        `Tasa (${mode}): ${fmt(rate)} Bs.`,
-        `Resultado: *${result}*`,
-        `Total c/ banco + IGTF: ${totalFees}`
-      ].join('\n');
-    }
-
-    function shareWhatsApp() {
-      const text = encodeURIComponent(buildWhatsAppText());
-      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
     }
 
     function openReceipt() {
       const amt = parseNum(document.getElementById('amount-input').value);
+      const mode = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
       document.getElementById('rcp-amount').textContent = document.getElementById('main-result').textContent;
       document.getElementById('rcp-meta').textContent =
-        `Base: ${fmt(amt)} ${STATE.isVesToForeign ? 'Bs.' : STATE.currency} · Tasa: ${fmt(activeRate())} Bs.`;
+        `Base: ${fmt(amt)} ${STATE.isVesToForeign ? 'Bs.' : STATE.currency} · Tasa (${mode}): ${fmt(activeRate())} Bs.`;
+      document.getElementById('rcp-fees').textContent = document.getElementById('fee-preview').textContent;
+      document.getElementById('rcp-total').textContent = document.getElementById('f-total').textContent;
+      document.getElementById('rcp-date').textContent = new Date().toLocaleString('es-VE', { dateStyle: 'medium', timeStyle: 'short' });
       openModal('modal-receipt');
     }
 
     async function renderReceiptCanvas() {
-      const card = document.getElementById('receipt-card');
-      if (!card || typeof html2canvas === 'undefined') return null;
-      const bg = getComputedStyle(document.documentElement).getPropertyValue('--receipt-capture').trim() || '#070a14';
-      return html2canvas(card, {
-        scale: 2,
-        backgroundColor: bg,
-        useCORS: true
-      });
+      if (typeof html2canvas === 'undefined') return null;
+      if (document.fonts?.ready) await document.fonts.ready;
+
+      const isLight = STATE.themeMode === 'light';
+      const accent = document.documentElement.style.getPropertyValue('--neon').trim() || '#00f5d4';
+      const bg = isLight ? '#f4f6fb' : '#070a14';
+      const fg = isLight ? '#020617' : '#ffffff';
+      const muted = isLight ? '#475569' : '#94a3b8';
+
+      const clone = document.createElement('div');
+      clone.style.cssText = `
+        position:fixed;left:-9999px;top:0;width:340px;padding:22px 20px;border-radius:20px;
+        background:${bg};color:${fg};border:2px solid ${accent};font-family:Inter,system-ui,sans-serif;
+        text-align:center;display:flex;flex-direction:column;gap:10px;
+      `;
+      clone.innerHTML = `
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.16em;color:${accent};">DAYCAMBIO</div>
+        <div style="font-size:30px;font-weight:900;letter-spacing:-0.03em;overflow-wrap:anywhere;">${document.getElementById('rcp-amount').textContent}</div>
+        <div style="font-size:12px;color:${muted};font-weight:600;">${document.getElementById('rcp-meta').textContent}</div>
+        <div style="border-top:1px solid ${muted}33;padding-top:8px;font-size:12px;display:flex;justify-content:space-between;">
+          <span style="color:${muted};">Comisión / IGTF</span><strong>${document.getElementById('rcp-fees').textContent}</strong>
+        </div>
+        <div style="font-size:12px;display:flex;justify-content:space-between;">
+          <span style="color:${muted};">Total estimado</span><strong>${document.getElementById('rcp-total').textContent}</strong>
+        </div>
+        <div style="font-size:10px;color:${muted};">${document.getElementById('rcp-date').textContent}</div>
+      `;
+      document.body.appendChild(clone);
+      try {
+        return await html2canvas(clone, { scale: 2, backgroundColor: bg });
+      } finally {
+        document.body.removeChild(clone);
+      }
     }
 
-    function downloadReceipt() {
-      renderReceiptCanvas().then((canvas) => {
-        if (!canvas) return toast('No se pudo generar la imagen');
-        const link = document.createElement('a');
-        link.download = 'DayCambio-Comprobante.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        toast('PNG descargado; adjúntalo en WhatsApp');
-      });
+    async function downloadReceipt() {
+      const canvas = await renderReceiptCanvas();
+      if (!canvas) return toast('No se pudo generar la imagen');
+      const link = document.createElement('a');
+      link.download = 'DayCambio-Comprobante.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast('Foto PNG descargada');
     }
 
     async function shareReceipt() {
       try {
         const canvas = await renderReceiptCanvas();
         if (!canvas) return toast('No se pudo generar la imagen');
-
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) return downloadReceipt();
-
+        if (!blob) {
+          await downloadReceipt();
+          toast('Se descargó el PNG por compatibilidad');
+          return;
+        }
         const file = new File([blob], 'DayCambio-Comprobante.png', { type: 'image/png' });
-
         if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-          await navigator.share({
-            files: [file],
-            title: 'DayCambio'
-          });
-          toast('Comprobante listo para enviar');
+          await navigator.share({ files: [file] });
+          toast('Foto lista para enviar');
         } else {
-          downloadReceipt();
+          await downloadReceipt();
+          toast('Tu navegador no comparte archivos; se descargó el PNG');
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        downloadReceipt();
+        await downloadReceipt();
+        toast('Se descargó el PNG como respaldo');
       }
     }
 
-    document.addEventListener('click', (e) => {
-      if (e.target.classList?.contains('modal-bg')) e.target.classList.remove('open');
-    });
+    function bindEvents() {
+      const brandImg = document.getElementById('brand-img');
+      const brandFallback = document.getElementById('brand-fallback');
+      brandImg.addEventListener('error', () => {
+        brandImg.style.display = 'none';
+        brandFallback.style.display = 'grid';
+      });
+      document.getElementById('rcp-img').addEventListener('error', (e) => {
+        e.currentTarget.style.display = 'none';
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        applyThemeMode(STATE.themeMode === 'light' ? 'dark' : 'light');
+        toast(STATE.themeMode === 'light' ? 'Tema claro activado' : 'Tema oscuro activado');
+      });
+      document.getElementById('btn-mode').addEventListener('click', () => {
+        STATE.rateMode = STATE.rateMode === 'today' ? 'tomorrow' : 'today';
+        document.getElementById('btn-mode').textContent = STATE.rateMode === 'today' ? 'HOY' : 'MAÑANA';
+        updateStatusTag();
+        renderTicker();
+        calculate();
+      });
+      document.getElementById('btn-invert').addEventListener('click', () => {
+        STATE.isVesToForeign = !STATE.isVesToForeign;
+        calculate();
+      });
+      document.getElementById('btn-copy').addEventListener('click', copyResult);
+      document.getElementById('amount-input').addEventListener('input', calculate);
+
+      document.querySelectorAll('#presets .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('amount-input').value = btn.dataset.val;
+          calculate();
+        });
+      });
+
+      document.querySelectorAll('#currency-bar .curr-node').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.currency = btn.dataset.curr;
+          document.querySelectorAll('#currency-bar .curr-node').forEach((b) => b.classList.toggle('active', b === btn));
+          calculate();
+        });
+      });
+
+      document.getElementById('btn-igtf').addEventListener('click', () => {
+        STATE.igtf = !STATE.igtf;
+        document.getElementById('igtf-state').textContent = STATE.igtf ? 'ON' : 'OFF';
+        calculate();
+      });
+      document.getElementById('btn-fees').addEventListener('click', () => openModal('modal-fees'));
+
+      document.querySelectorAll('#palette .dot').forEach((dot) => {
+        dot.addEventListener('click', () => setNeon(dot.dataset.color));
+      });
+
+      document.querySelectorAll('[data-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.dataset.open));
+      });
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-bg').forEach((bg) => {
+        bg.addEventListener('click', (e) => {
+          if (e.target === bg) closeModal(bg.id);
+        });
+      });
+
+      document.getElementById('v-bill').addEventListener('input', calcVuelto);
+      document.getElementById('v-paid').addEventListener('input', calcVuelto);
+      document.getElementById('btn-refresh').addEventListener('click', () => fetchRates(true));
+
+      document.getElementById('btn-save-custom').addEventListener('click', () => {
+        const val = parseNum(document.getElementById('custom-input').value);
+        if (val > 0) {
+          STATE.customRate = val;
+          STATE.rates.CUSTOM = val;
+          localStorage.setItem('daycambio_custom_rate', String(val));
+          closeModal('modal-custom');
+          toast('Mi Tasa guardada');
+          calculate();
+        } else {
+          toast('Ingresa un monto válido');
+        }
+      });
+
+      document.getElementById('btn-receipt').addEventListener('click', openReceipt);
+      document.getElementById('btn-share-photo').addEventListener('click', shareReceipt);
+      document.getElementById('btn-download-photo').addEventListener('click', downloadReceipt);
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -988,8 +1141,10 @@
       });
     }
 
+    bindEvents();
     applyThemeMode(SAVED_MODE);
     setNeon(SAVED_THEME);
+    updateStatusTag();
     renderTicker();
     calculate();
     fetchRates(false);
