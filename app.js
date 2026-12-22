@@ -1,23 +1,40 @@
 const DC_STORAGE = {
-  theme: 'daycambio_lightmode',
-  accent: 'daycambio_accent',
+  theme: 'daycambio_theme_mode',
+  accent: 'daycambio_neon',
   customRate: 'daycambio_custom_rate',
   igtf: 'daycambio_igtf'
 };
 
 const DC_MIN_MOBILE_FEE = 14.0;
+const DC_ALLOWED_ACCENTS = ['#00f5d4', '#a855f7', '#ec4899', '#38bdf8'];
+const DC_CURRENCY_SYMBOLS = {
+  EUR: '€',
+  BRL: 'R$',
+  COP: 'COL$',
+  ARS: 'ARS$',
+  CUSTOM: '★',
+  USD: '$',
+  USDT: '₮',
+  VES: 'Bs.'
+};
+
+let dcToastTimer = null;
+let dcLastNotifiedRate = null;
 
 function loadCustomRate() {
-  const parsed = Number.parseFloat(localStorage.getItem(DC_STORAGE.customRate));
+  const raw = String(localStorage.getItem(DC_STORAGE.customRate) || '').replace(',', '.');
+  const parsed = Number.parseFloat(raw);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 900.0;
 }
+
+const initialCustomRate = loadCustomRate();
 
 const DC_STATE = {
   currency: 'USD',
   isVesToForeign: false,
   rateMode: 'today', // 'today' | 'tomorrow'
   igtfEnabled: localStorage.getItem(DC_STORAGE.igtf) === 'true',
-  customRate: loadCustomRate(),
+  customRate: initialCustomRate,
   rates: {
     USD: 880.12,
     EUR: 985.73,
@@ -25,7 +42,7 @@ const DC_STATE = {
     BRL: 158.42,
     COP: 0.21,
     ARS: 0.73,
-    CUSTOM: loadCustomRate(),
+    CUSTOM: initialCustomRate,
     VES: 1.0
   },
   ratesTomorrow: {
@@ -38,14 +55,29 @@ const DC_STATE = {
 
 function normalizeCurrency(code) {
   if (!code) return 'USD';
-  const upper = String(code).toUpperCase();
+  const upper = String(code).trim().toUpperCase();
   return upper === 'MYRATE' ? 'CUSTOM' : upper;
 }
 
 function parseDecimal(value) {
-  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : 0;
-  if (!value) return 0;
-  const cleaned = String(value).trim().replace(/\s+/g, '').replace(',', '.');
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 ? value : 0;
+  }
+
+  let cleaned = String(value || '').trim().replace(/\s+/g, '');
+  if (!cleaned) return 0;
+
+  if (cleaned.includes(',') && cleaned.includes('.')) {
+    cleaned =
+      cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
+        ? cleaned.replace(/\./g, '').replace(',', '.')
+        : cleaned.replace(/,/g, '');
+  } else if (cleaned.includes(',')) {
+    cleaned = cleaned.replace(',', '.');
+  } else if ((cleaned.match(/\./g) || []).length > 1) {
+    cleaned = cleaned.replace(/\./g, '');
+  }
+
   const num = Number.parseFloat(cleaned);
   return Number.isFinite(num) && num >= 0 ? num : 0;
 }
@@ -64,18 +96,25 @@ function formatBs(value) {
 function showToast(message) {
   const container = document.getElementById('toast-container');
   if (!container) return;
+
   container.innerHTML = '';
   const toast = document.createElement('div');
   toast.className = 'dc-toast';
   toast.textContent = message;
   container.appendChild(toast);
+
+  clearTimeout(dcToastTimer);
+  dcToastTimer = setTimeout(() => {
+    toast.remove();
+  }, 2600);
 }
 
 function hexToRgba(hex, alpha = 0.25) {
-  const clean = (hex || '#a855f7').replace('#', '');
+  const clean = String(hex || '#00f5d4').replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
   const intVal = Number.parseInt(full, 16);
-  if (Number.isNaN(intVal)) return `rgba(168, 85, 247, ${alpha})`;
+  if (Number.isNaN(intVal)) return `rgba(0, 245, 212, ${alpha})`;
+
   const r = (intVal >> 16) & 255;
   const g = (intVal >> 8) & 255;
   const b = intVal & 255;
@@ -83,32 +122,38 @@ function hexToRgba(hex, alpha = 0.25) {
 }
 
 function setAccentTheme(hex) {
-  document.documentElement.style.setProperty('--dc-accent', hex);
-  document.documentElement.style.setProperty('--dc-accent-glow', hexToRgba(hex, 0.28));
-  localStorage.setItem(DC_STORAGE.accent, hex);
+  const lower = String(hex || '').trim().toLowerCase();
+  const safeHex = DC_ALLOWED_ACCENTS.includes(lower) ? lower : '#00f5d4';
+
+  document.documentElement.style.setProperty('--dc-accent', safeHex);
+  document.documentElement.style.setProperty('--dc-accent-glow', hexToRgba(safeHex, 0.28));
+  localStorage.setItem(DC_STORAGE.accent, safeHex);
 
   document.querySelectorAll('.dc-dot').forEach((dot) => {
-    const bg = (dot.style.background || '').toLowerCase();
-    dot.classList.toggle('is-active', bg.includes(String(hex).toLowerCase()));
+    const dotColor = (dot.dataset?.color || '').trim().toLowerCase();
+    dot.classList.toggle('is-active', dotColor === safeHex);
   });
 }
 
 function applyThemeMode(isLight) {
-  document.body.classList.toggle('light', isLight);
-  document.documentElement.classList.toggle('dark', !isLight);
-  localStorage.setItem(DC_STORAGE.theme, isLight ? 'true' : 'false');
+  const light = Boolean(isLight);
+  document.body?.classList.toggle('light', light);
+  document.documentElement.classList.toggle('light', light);
+  document.documentElement.classList.toggle('dark', !light);
+  localStorage.setItem(DC_STORAGE.theme, light ? 'light' : 'dark');
 }
 
 function toggleDarkMode() {
-  const nextIsLight = !document.body.classList.contains('light');
+  const nextIsLight = !document.documentElement.classList.contains('light');
   applyThemeMode(nextIsLight);
 }
 
 function loadSavedTheme() {
-  const isLight = localStorage.getItem(DC_STORAGE.theme) === 'true';
+  const savedMode = localStorage.getItem(DC_STORAGE.theme);
+  const isLight = savedMode === 'light' || savedMode === 'true';
   applyThemeMode(isLight);
 
-  const savedAccent = localStorage.getItem(DC_STORAGE.accent) || '#a855f7';
+  const savedAccent = localStorage.getItem(DC_STORAGE.accent) || '#00f5d4';
   setAccentTheme(savedAccent);
 
   const switchBtn = document.getElementById('switch-igtf');
@@ -122,25 +167,17 @@ function getActiveRate(currency = DC_STATE.currency) {
   const code = normalizeCurrency(currency);
   if (code === 'VES') return 1.0;
   if (code === 'CUSTOM') return DC_STATE.customRate;
+
   if (DC_STATE.rateMode === 'tomorrow') {
     if (code === 'USD') return DC_STATE.ratesTomorrow.USD;
     if (code === 'EUR') return DC_STATE.ratesTomorrow.EUR;
   }
+
   return DC_STATE.rates[code] || DC_STATE.rates.USD;
 }
 
 function getCurrencySymbol(currency) {
-  const symbols = {
-    EUR: '€',
-    BRL: 'R$',
-    COP: 'COL$',
-    ARS: 'ARS$',
-    CUSTOM: '★',
-    USD: '$',
-    USDT: '₮',
-    VES: 'Bs.'
-  };
-  return symbols[normalizeCurrency(currency)] || '$';
+  return DC_CURRENCY_SYMBOLS[normalizeCurrency(currency)] || '$';
 }
 
 function selectTab(currency) {
@@ -159,13 +196,13 @@ function updateInputSymbol() {
   if (DC_STATE.isVesToForeign) {
     if (symElem) symElem.textContent = 'Bs.';
     if (labelElem) labelElem.textContent = 'Monto en Bolívares';
-    if (dirElem) dirElem.textContent = `Bs. ➔ ${DC_STATE.currency}`;
+    if (dirElem) dirElem.textContent = `Bs. -> ${DC_STATE.currency}`;
     return;
   }
 
   if (symElem) symElem.textContent = getCurrencySymbol(DC_STATE.currency);
   if (labelElem) labelElem.textContent = `Monto en ${DC_STATE.currency}`;
-  if (dirElem) dirElem.textContent = `${DC_STATE.currency} ➔ Bs.`;
+  if (dirElem) dirElem.textContent = `${DC_STATE.currency} -> Bs.`;
 }
 
 function invertDirection() {
@@ -183,6 +220,7 @@ function clearCalculator() {
 function toggleIGTF() {
   DC_STATE.igtfEnabled = !DC_STATE.igtfEnabled;
   localStorage.setItem(DC_STORAGE.igtf, String(DC_STATE.igtfEnabled));
+
   const btn = document.getElementById('switch-igtf');
   if (btn) {
     btn.setAttribute('aria-pressed', String(DC_STATE.igtfEnabled));
@@ -235,6 +273,7 @@ async function fetchLatestRates(showFeedback = false) {
       if (bcv && Number.isFinite(Number(bcv.promedio))) {
         const oldRate = DC_STATE.rates.USD;
         const usdRate = Number(bcv.promedio);
+
         DC_STATE.rates.USD = usdRate;
         DC_STATE.rates.EUR = Number((usdRate * 1.12).toFixed(2));
         DC_STATE.rates.BRL = Number((usdRate * 0.18).toFixed(2));
@@ -259,7 +298,7 @@ async function fetchLatestRates(showFeedback = false) {
     } else if (showFeedback) {
       showToast('No se pudo actualizar; usando respaldo');
     }
-  } catch (err) {
+  } catch {
     if (showFeedback) showToast('Sin conexión; usando tasas locales');
   } finally {
     if (icon) icon.classList.remove('animate-spin');
@@ -300,9 +339,12 @@ function checkAndNotifyRateChange(oldRate, newRate) {
   if (
     typeof Notification !== 'undefined' &&
     Notification.permission === 'granted' &&
-    oldRate &&
-    oldRate !== newRate
+    Number.isFinite(oldRate) &&
+    oldRate > 0 &&
+    Math.abs(oldRate - newRate) >= 0.01 &&
+    dcLastNotifiedRate !== newRate
   ) {
+    dcLastNotifiedRate = newRate;
     new Notification('DayCambio: Cambio de Tasa BCV', {
       body: `La tasa oficial del BCV se ha actualizado a: Bs. ${formatNumber(newRate, 2)}`,
       icon: 'icon-192.png'
@@ -314,10 +356,11 @@ function calculateConversion() {
   const input = document.getElementById('main-amount');
   const amount = parseDecimal(input ? input.value : 0);
   const currentRate = getActiveRate(DC_STATE.currency);
+  const decimals = DC_STATE.currency === 'COP' || DC_STATE.currency === 'ARS' ? 4 : 2;
 
   const refLabel = document.getElementById('rate-reference-label');
   if (refLabel) {
-    refLabel.textContent = `1 ${DC_STATE.currency} = ${formatNumber(currentRate, 2)} Bs.`;
+    refLabel.textContent = `1 ${DC_STATE.currency} = ${formatNumber(currentRate, decimals)} Bs.`;
   }
 
   const resSymbol = document.getElementById('result-symbol');
@@ -332,9 +375,9 @@ function calculateConversion() {
     if (resSymbol) resSymbol.textContent = getCurrencySymbol(DC_STATE.currency);
     if (resVal) resVal.textContent = formatNumber(convertedForeign, 2);
 
-    if (feeBankEl) feeBankEl.textContent = formatBs(0);
-    if (feeMobileEl) feeMobileEl.textContent = formatBs(DC_MIN_MOBILE_FEE);
-    if (feeIgtfEl) feeIgtfEl.textContent = formatBs(0);
+    if (feeBankEl) feeBankEl.textContent = 'No aplica';
+    if (feeMobileEl) feeMobileEl.textContent = 'No aplica';
+    if (feeIgtfEl) feeIgtfEl.textContent = 'No aplica';
     if (totalFeesEl) {
       totalFeesEl.textContent = `${getCurrencySymbol(DC_STATE.currency)} ${formatNumber(convertedForeign, 2)}`;
     }
@@ -360,21 +403,46 @@ function calculateConversion() {
   if (totalFeesEl) totalFeesEl.textContent = formatBs(totalWithBankAndIgtf);
 }
 
-function copyResult() {
+async function copyResult() {
   const sym = document.getElementById('result-symbol')?.textContent || 'Bs.';
   const val = document.getElementById('main-result')?.textContent || '0,00';
   const text = `${sym} ${val}`;
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast('Resultado copiado'));
-  } else {
-    showToast(text);
+
+  let ok = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch {
+    ok = false;
   }
+
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    } finally {
+      document.body.removeChild(ta);
+    }
+  }
+
+  showToast(ok ? 'Resultado copiado' : text);
 }
 
 function openModal(id) {
   if (!id) return;
   if (id === 'modal-chart') populateHistoryModal();
   if (id === 'modal-regional') populateRegionalModal();
+
   const modal = document.getElementById(id);
   if (!modal) return;
   modal.setAttribute('role', 'dialog');
@@ -397,7 +465,7 @@ function calcVuelto() {
   if (diff >= 0) {
     const activeUsd = getActiveRate('USD');
     if (usdEl) usdEl.textContent = `$ ${formatNumber(diff, 2)} USD`;
-    if (bsEl) bsEl.textContent = `ó ${formatBs(diff * activeUsd)}`;
+    if (bsEl) bsEl.textContent = `o ${formatBs(diff * activeUsd)}`;
   } else {
     if (usdEl) usdEl.textContent = `Faltan $ ${formatNumber(Math.abs(diff), 2)} USD`;
     if (bsEl) bsEl.textContent = 'Monto insuficiente';
@@ -408,6 +476,7 @@ function lookupHistoricalRate() {
   const dateInput = document.getElementById('calendar-date-picker')?.value;
   const box = document.getElementById('calendar-result-box');
   if (!dateInput || !box) return;
+
   box.textContent = '';
 
   const p1 = document.createElement('p');
@@ -425,35 +494,28 @@ function lookupHistoricalRate() {
   box.append(p1, p2, p3);
 }
 
+function setTextById(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
 function populateHistoryModal() {
-  const usd = DC_STATE.rates.USD;
-  const eur = DC_STATE.rates.EUR;
-  const usdt = DC_STATE.rates.USDT;
+  const { USD, EUR, USDT } = DC_STATE.rates;
 
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
+  setTextById('hist-usd-val', `${formatNumber(USD, 2)} Bs`);
+  setTextById('hist-eur-val', `${formatNumber(EUR, 2)} Bs`);
+  setTextById('hist-usdt-val', `${formatNumber(USDT, 2)} Bs`);
 
-  setText('hist-usd-val', `${formatNumber(usd, 2)} Bs`);
-  setText('hist-eur-val', `${formatNumber(eur, 2)} Bs`);
-  setText('hist-usdt-val', `${formatNumber(usdt, 2)} Bs`);
-
-  const gapEur = usd > 0 ? ((eur / usd - 1) * 100).toFixed(2) : '0.00';
-  const gapUsdt = usd > 0 ? ((usdt / usd - 1) * 100).toFixed(2) : '0.00';
-  setText('hist-gap-eur', `${Number(gapEur) >= 0 ? '+' : ''}${gapEur}%`);
-  setText('hist-gap-usdt', `${Number(gapUsdt) >= 0 ? '+' : ''}${gapUsdt}%`);
+  const gapEur = USD > 0 ? ((EUR / USD - 1) * 100).toFixed(2) : '0.00';
+  const gapUsdt = USD > 0 ? ((USDT / USD - 1) * 100).toFixed(2) : '0.00';
+  setTextById('hist-gap-eur', `${Number(gapEur) >= 0 ? '+' : ''}${gapEur}%`);
+  setTextById('hist-gap-usdt', `${Number(gapUsdt) >= 0 ? '+' : ''}${gapUsdt}%`);
 }
 
 function populateRegionalModal() {
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
-
-  setText('reg-brl', `${formatNumber(DC_STATE.rates.BRL, 2)} Bs.`);
-  setText('reg-cop', `${formatNumber(DC_STATE.rates.COP, 4)} Bs.`);
-  setText('reg-ars', `${formatNumber(DC_STATE.rates.ARS, 4)} Bs.`);
+  setTextById('reg-brl', `${formatNumber(DC_STATE.rates.BRL, 2)} Bs.`);
+  setTextById('reg-cop', `${formatNumber(DC_STATE.rates.COP, 4)} Bs.`);
+  setTextById('reg-ars', `${formatNumber(DC_STATE.rates.ARS, 4)} Bs.`);
 }
 
 function generateReceipt() {
@@ -461,60 +523,72 @@ function generateReceipt() {
   const resultVal = document.getElementById('main-result')?.textContent || '0,00';
   const resultSym = document.getElementById('result-symbol')?.textContent || 'Bs.';
   const rate = getActiveRate(DC_STATE.currency);
+  const baseLabel = DC_STATE.isVesToForeign
+    ? `Bs. ${formatNumber(amount, 2)}`
+    : `${getCurrencySymbol(DC_STATE.currency)} ${formatNumber(amount, 2)}`;
 
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
-
-  setText('receipt-amount', `${resultSym} ${resultVal}`);
-  setText(
+  setTextById('receipt-amount', `${resultSym} ${resultVal}`);
+  setTextById(
     'receipt-details',
-    `Base: ${getCurrencySymbol(DC_STATE.currency)} ${formatNumber(amount, 2)} · Tasa: ${formatBs(rate)} · ${DC_STATE.lastUpdatedLabel}`
+    `Base: ${baseLabel} · Tasa: ${formatBs(rate)} · ${DC_STATE.lastUpdatedLabel}`
   );
   openModal('modal-receipt');
 }
 
-async function shareReceiptImage() {
+async function renderReceiptCanvas() {
   const card = document.getElementById('receipt-card');
-  if (!card || typeof html2canvas === 'undefined') return;
+  if (!card || typeof html2canvas === 'undefined') return null;
+  if (document.fonts?.ready) await document.fonts.ready;
+
+  const isLight = document.documentElement.classList.contains('light');
+  return html2canvas(card, {
+    scale: 2,
+    backgroundColor: isLight ? '#f4f6fb' : '#070a14',
+    useCORS: true
+  });
+}
+
+async function shareReceiptImage() {
   try {
-    const canvas = await html2canvas(card, { scale: 2 });
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], 'DayCambio-Recibo.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'DayCambio',
-          text: 'Recibo generado por DayCambio'
-        });
-      } else {
-        downloadReceiptImage(canvas);
-      }
-    }, 'image/png');
+    const canvas = await renderReceiptCanvas();
+    if (!canvas) {
+      showToast('No se pudo generar el recibo');
+      return;
+    }
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) {
+      await downloadReceiptImage(canvas);
+      showToast('Se descargó el PNG por compatibilidad');
+      return;
+    }
+
+    const file = new File([blob], 'DayCambio-Recibo.png', { type: 'image/png' });
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({ files: [file] });
+      showToast('Foto lista para enviar');
+    } else {
+      await downloadReceiptImage(canvas);
+      showToast('Tu navegador no comparte archivos; se descargó el PNG');
+    }
   } catch (err) {
+    if (err && err.name === 'AbortError') return;
     showToast('No se pudo compartir el recibo');
   }
 }
 
-function downloadReceiptImage(existingCanvas) {
-  const triggerDownload = (canvas) => {
-    const link = document.createElement('a');
-    link.download = 'DayCambio-Recibo.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    showToast('Recibo descargado');
-  };
-
-  if (existingCanvas) {
-    triggerDownload(existingCanvas);
+async function downloadReceiptImage(existingCanvas) {
+  const canvas = existingCanvas || (await renderReceiptCanvas());
+  if (!canvas) {
+    showToast('No se pudo generar el recibo');
     return;
   }
 
-  const card = document.getElementById('receipt-card');
-  if (!card || typeof html2canvas === 'undefined') return;
-  html2canvas(card, { scale: 2 }).then(triggerDownload);
+  const link = document.createElement('a');
+  link.download = 'DayCambio-Recibo.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('Recibo descargado');
 }
 
 window.addEventListener('keydown', (event) => {
