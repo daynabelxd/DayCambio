@@ -1,3 +1,5 @@
+/* eslint-env serviceworker */
+/* global caches, Response */
 const CACHE_NAME = 'daycambio-v7';
 const ASSETS_TO_CACHE = [
   './',
