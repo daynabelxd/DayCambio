@@ -1,13 +1,28 @@
-const DC_STORAGE = {
+'use strict';
+
+const DC_STORAGE = Object.freeze({
   theme: 'daycambio_theme_mode',
   accent: 'daycambio_neon',
   customRate: 'daycambio_custom_rate',
   mobileMode: 'daycambio_mobile_fee_mode'
-};
+});
 
 const DC_MIN_MOBILE_FEE = 14.0;
-const DC_ALLOWED_ACCENTS = ['#00f5d4', '#a855f7', '#ec4899', '#38bdf8'];
-const DC_CURRENCY_SYMBOLS = {
+const DC_BANK_FEE_RATE = 0.01;
+const DC_API_ENDPOINT = 'https://ve.dolarapi.com/v1/dolares';
+
+const DC_ALLOWED_ACCENTS = Object.freeze([
+  '#14d8e8',
+  '#c084fc',
+  '#f472b6',
+  '#60a5fa',
+  '#00f5d4',
+  '#a855f7',
+  '#ec4899',
+  '#38bdf8'
+]);
+
+const DC_CURRENCY_SYMBOLS = Object.freeze({
   EUR: '€',
   BRL: 'R$',
   COP: 'COL$',
@@ -16,47 +31,47 @@ const DC_CURRENCY_SYMBOLS = {
   USD: '$',
   USDT: '₮',
   VES: 'Bs.'
-};
+});
 
-const DC_MOBILE_FEE_PROFILES = {
-  P2P: {
+const DC_MOBILE_FEE_PROFILES = Object.freeze({
+  P2P: Object.freeze({
     key: 'P2P',
     rate: 0.003,
     min: DC_MIN_MOBILE_FEE,
     payer: 'Quien envía',
     label: 'Pago Móvil P2P (0,30%, mín. Bs. 14)'
-  },
-  P2C: {
+  }),
+  P2C: Object.freeze({
     key: 'P2C',
     rate: 0.015,
     min: DC_MIN_MOBILE_FEE,
     payer: 'El comercio',
     label: 'Pago Móvil P2C (hasta 1,50%, mín. Bs. 14)'
-  },
-  C2P_INTER: {
+  }),
+  C2P_INTER: Object.freeze({
     key: 'C2P_INTER',
     rate: 0.02,
     min: DC_MIN_MOBILE_FEE,
     payer: 'El comercio',
     label: 'C2P interbancario (hasta 2%, mín. Bs. 14)'
-  },
-  C2P_SAME: {
+  }),
+  C2P_SAME: Object.freeze({
     key: 'C2P_SAME',
     rate: 0.0175,
     min: DC_MIN_MOBILE_FEE,
     payer: 'El comercio',
     label: 'C2P mismo banco (1,75%, mín. Bs. 14)'
-  },
-  TRANSFER_SAME: {
+  }),
+  TRANSFER_SAME: Object.freeze({
     key: 'TRANSFER_SAME',
     rate: 0,
     min: 0,
     payer: '—',
     label: 'Transferencia mismo banco (sin comisión / mínima)'
-  }
-};
+  })
+});
 
-const DC_TARIFF_SUMMARY = [
+const DC_TARIFF_SUMMARY = Object.freeze([
   {
     channel: 'Pago Móvil P2P (persona a persona)',
     fee: '0,30%, mín. Bs. 14',
@@ -105,20 +120,38 @@ const DC_TARIFF_SUMMARY = [
     payer: '—',
     note: 'Suele ser la opción más económica.'
   }
-];
+]);
 
 let dcToastTimer = null;
 let dcLastNotifiedRate = null;
+let dcFetchInFlight = null;
+let dcLastFocusedElement = null;
+
+function safeStorageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignorar fallos de cuota o modo privado restringido
+  }
+}
 
 function loadCustomRate() {
-  const raw = String(localStorage.getItem(DC_STORAGE.customRate) || '').replace(',', '.');
+  const raw = String(safeStorageGet(DC_STORAGE.customRate) || '').replace(',', '.');
   const parsed = Number.parseFloat(raw);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 900.0;
 }
 
 function loadMobileFeeMode() {
-  const saved = String(localStorage.getItem(DC_STORAGE.mobileMode) || 'P2P').toUpperCase();
-  return DC_MOBILE_FEE_PROFILES[saved] ? saved : 'P2P';
+  const saved = String(safeStorageGet(DC_STORAGE.mobileMode) || 'P2P').toUpperCase();
+  return Object.prototype.hasOwnProperty.call(DC_MOBILE_FEE_PROFILES, saved) ? saved : 'P2P';
 }
 
 const initialCustomRate = loadCustomRate();
@@ -150,7 +183,8 @@ const DC_STATE = {
 function normalizeCurrency(code) {
   if (!code) return 'USD';
   const upper = String(code).trim().toUpperCase();
-  return upper === 'MYRATE' ? 'CUSTOM' : upper;
+  if (upper === 'MYRATE') return 'CUSTOM';
+  return Object.prototype.hasOwnProperty.call(DC_CURRENCY_SYMBOLS, upper) ? upper : 'USD';
 }
 
 function parseDecimal(value) {
@@ -191,10 +225,12 @@ function showToast(message) {
   const container = document.getElementById('toast-container');
   if (!container) return;
 
-  container.innerHTML = '';
+  container.replaceChildren();
   const toast = document.createElement('div');
   toast.className = 'dc-toast';
-  toast.textContent = message;
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.textContent = String(message || '');
   container.appendChild(toast);
 
   clearTimeout(dcToastTimer);
@@ -204,10 +240,12 @@ function showToast(message) {
 }
 
 function hexToRgba(hex, alpha = 0.25) {
-  const clean = String(hex || '#00f5d4').replace('#', '');
+  const clean = String(hex || '#14d8e8').replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
   const intVal = Number.parseInt(full, 16);
-  if (Number.isNaN(intVal)) return `rgba(0, 245, 212, ${alpha})`;
+  if (Number.isNaN(intVal) || full.length !== 6) {
+    return `rgba(20, 216, 232, ${alpha})`;
+  }
 
   const r = (intVal >> 16) & 255;
   const g = (intVal >> 8) & 255;
@@ -217,11 +255,11 @@ function hexToRgba(hex, alpha = 0.25) {
 
 function setAccentTheme(hex) {
   const lower = String(hex || '').trim().toLowerCase();
-  const safeHex = DC_ALLOWED_ACCENTS.includes(lower) ? lower : '#00f5d4';
+  const safeHex = DC_ALLOWED_ACCENTS.includes(lower) ? lower : '#14d8e8';
 
   document.documentElement.style.setProperty('--dc-accent', safeHex);
   document.documentElement.style.setProperty('--dc-accent-glow', hexToRgba(safeHex, 0.28));
-  localStorage.setItem(DC_STORAGE.accent, safeHex);
+  safeStorageSet(DC_STORAGE.accent, safeHex);
 
   document.querySelectorAll('.dc-dot').forEach((dot) => {
     const dotColor = (dot.dataset?.color || '').trim().toLowerCase();
@@ -234,7 +272,7 @@ function applyThemeMode(isLight) {
   document.body?.classList.toggle('light', light);
   document.documentElement.classList.toggle('light', light);
   document.documentElement.classList.toggle('dark', !light);
-  localStorage.setItem(DC_STORAGE.theme, light ? 'light' : 'dark');
+  safeStorageSet(DC_STORAGE.theme, light ? 'light' : 'dark');
 }
 
 function toggleDarkMode() {
@@ -243,11 +281,11 @@ function toggleDarkMode() {
 }
 
 function loadSavedTheme() {
-  const savedMode = localStorage.getItem(DC_STORAGE.theme);
+  const savedMode = safeStorageGet(DC_STORAGE.theme);
   const isLight = savedMode === 'light' || savedMode === 'true';
   applyThemeMode(isLight);
 
-  const savedAccent = localStorage.getItem(DC_STORAGE.accent) || '#00f5d4';
+  const savedAccent = safeStorageGet(DC_STORAGE.accent) || '#14d8e8';
   setAccentTheme(savedAccent);
 
   const selector = document.getElementById('mobile-fee-mode');
@@ -273,8 +311,11 @@ function getCurrencySymbol(currency) {
 
 function selectTab(currency) {
   DC_STATE.currency = normalizeCurrency(currency);
-  document.querySelectorAll('.dc-tab').forEach((btn) => btn.classList.remove('is-active'));
-  document.getElementById(`tab-${DC_STATE.currency}`)?.classList.add('is-active');
+  document.querySelectorAll('.dc-tab').forEach((btn) => {
+    const isSelected = btn.id === `tab-${DC_STATE.currency}`;
+    btn.classList.toggle('is-active', isSelected);
+    btn.setAttribute('aria-selected', String(isSelected));
+  });
   updateInputSymbol();
   calculateConversion();
 }
@@ -310,8 +351,10 @@ function clearCalculator() {
 
 function setMobileFeeMode(mode) {
   const upper = String(mode || 'P2P').toUpperCase();
-  DC_STATE.mobileFeeMode = DC_MOBILE_FEE_PROFILES[upper] ? upper : 'P2P';
-  localStorage.setItem(DC_STORAGE.mobileMode, DC_STATE.mobileFeeMode);
+  DC_STATE.mobileFeeMode = Object.prototype.hasOwnProperty.call(DC_MOBILE_FEE_PROFILES, upper)
+    ? upper
+    : 'P2P';
+  safeStorageSet(DC_STORAGE.mobileMode, DC_STATE.mobileFeeMode);
 
   const selector = document.getElementById('mobile-fee-mode');
   if (selector && selector.value !== DC_STATE.mobileFeeMode) {
@@ -324,34 +367,19 @@ function calculateMobileFeeBreakdown(baseBs, mode = DC_STATE.mobileFeeMode, hasA
   const profile = DC_MOBILE_FEE_PROFILES[mode] || DC_MOBILE_FEE_PROFILES.P2P;
 
   if (!hasAmount || baseBs <= 0) {
-    return {
-      profile,
-      fee: 0,
-      minApplied: false,
-      effectivePct: 0
-    };
+    return { profile, fee: 0, minApplied: false, effectivePct: 0 };
   }
 
   if (profile.rate === 0 && profile.min === 0) {
-    return {
-      profile,
-      fee: 0,
-      minApplied: false,
-      effectivePct: 0
-    };
+    return { profile, fee: 0, minApplied: false, effectivePct: 0 };
   }
 
   const pctFee = baseBs * profile.rate;
   const fee = Math.max(pctFee, profile.min);
   const minApplied = profile.min > 0 && pctFee < profile.min;
-  const effectivePct = baseBs > 0 ? (fee / baseBs) * 100 : 0;
+  const effectivePct = (fee / baseBs) * 100;
 
-  return {
-    profile,
-    fee,
-    minApplied,
-    effectivePct
-  };
+  return { profile, fee, minApplied, effectivePct };
 }
 
 function updateRateModeUI() {
@@ -380,28 +408,40 @@ function toggleTomorrowRate() {
 }
 
 async function fetchLatestRates(showFeedback = false) {
+  if (dcFetchInFlight) return dcFetchInFlight;
+
   const icon = document.getElementById('refresh-icon');
   if (icon) icon.classList.add('animate-spin');
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-  try {
-    const res = await fetch('https://ve.dolarapi.com/v1/dolares', {
-      cache: 'no-store',
-      signal: controller.signal
-    });
-    if (res.ok) {
+  dcFetchInFlight = (async () => {
+    try {
+      const res = await fetch(DC_API_ENDPOINT, {
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      if (!res.ok) {
+        if (showFeedback) showToast('No se pudo actualizar; usando respaldo');
+        return;
+      }
+
       const data = await res.json();
-      const bcv = data.find((d) => d.fuente === 'oficial' || d.key === 'oficial');
+      if (!Array.isArray(data)) {
+        if (showFeedback) showToast('Respuesta inválida; usando respaldo');
+        return;
+      }
+
+      const bcv = data.find((d) => d?.fuente === 'oficial' || d?.key === 'oficial');
       const paralelo = data.find(
         (d) =>
-          d.fuente === 'paralelo' ||
-          d.key === 'enparalelovzla' ||
-          d.titulo?.toLowerCase().includes('paralelo')
+          d?.fuente === 'paralelo' ||
+          d?.key === 'enparalelovzla' ||
+          d?.titulo?.toLowerCase().includes('paralelo')
       );
 
-      if (bcv && Number.isFinite(Number(bcv.promedio))) {
+      if (bcv && Number.isFinite(Number(bcv.promedio)) && Number(bcv.promedio) > 0) {
         const oldRate = DC_STATE.rates.USD;
         const usdRate = Number(bcv.promedio);
 
@@ -421,32 +461,28 @@ async function fetchLatestRates(showFeedback = false) {
         checkAndNotifyRateChange(oldRate, usdRate);
       }
 
-      if (paralelo && Number.isFinite(Number(paralelo.promedio))) {
+      if (paralelo && Number.isFinite(Number(paralelo.promedio)) && Number(paralelo.promedio) > 0) {
         DC_STATE.rates.USDT = Number(paralelo.promedio);
       }
 
       if (showFeedback) showToast('Tasas actualizadas');
-    } else if (showFeedback) {
-      showToast('No se pudo actualizar; usando respaldo');
+    } catch {
+      if (showFeedback) showToast('Sin conexión o tiempo agotado; usando tasas locales');
+    } finally {
+      clearTimeout(timeoutId);
+      if (icon) icon.classList.remove('animate-spin');
+      dcFetchInFlight = null;
+      actualizarVistaTasas();
     }
-  } catch {
-    if (showFeedback) showToast('Sin conexión o tiempo agotado; usando tasas locales');
-  } finally {
-    clearTimeout(timeoutId);
-    if (icon) icon.classList.remove('animate-spin');
-  }
+  })();
 
-  actualizarVistaTasas();
+  return dcFetchInFlight;
 }
 
 function actualizarVistaTasas() {
-  const activeUsd = getActiveRate('USD');
-  const activeEur = getActiveRate('EUR');
-  const activeUsdt = DC_STATE.rates.USDT;
-
-  setTextById('rate-usd', formatNumber(activeUsd, 2));
-  setTextById('rate-eur', formatNumber(activeEur, 2));
-  setTextById('rate-usdt', formatNumber(activeUsdt, 2));
+  setTextById('rate-usd', formatNumber(getActiveRate('USD'), 2));
+  setTextById('rate-eur', formatNumber(getActiveRate('EUR'), 2));
+  setTextById('rate-usdt', formatNumber(DC_STATE.rates.USDT, 2));
 
   const today = new Date().toLocaleDateString('es-VE', {
     day: 'numeric',
@@ -457,7 +493,6 @@ function actualizarVistaTasas() {
   DC_STATE.lastUpdatedLabel = `Actualizado · ${today} (${modeLabel})`;
 
   setTextById('update-date-label', DC_STATE.lastUpdatedLabel);
-
   updateRateModeUI();
   calculateConversion();
 }
@@ -496,7 +531,6 @@ function calculateConversion() {
     const convertedForeign = currentRate > 0 ? amount / currentRate : 0;
     setTextById('result-symbol', getCurrencySymbol(DC_STATE.currency));
     setTextById('main-result', formatNumber(convertedForeign, 2));
-
     setTextById('fee-bank', 'No aplica');
     setTextById('fee-mobile', 'No aplica');
     setTextById('fee-mobile-note', 'Aplica solo en operaciones en Bs.');
@@ -508,13 +542,12 @@ function calculateConversion() {
   }
 
   const baseBs = amount * currentRate;
-  const bankFee = baseBs * 0.01;
+  const bankFee = baseBs * DC_BANK_FEE_RATE;
   const mobile = calculateMobileFeeBreakdown(baseBs, DC_STATE.mobileFeeMode, hasAmount);
   const totalWithMobile = baseBs + mobile.fee;
 
   setTextById('result-symbol', 'Bs.');
   setTextById('main-result', formatNumber(baseBs, 2));
-
   setTextById('fee-bank', formatBs(bankFee));
   setTextById('fee-mobile', formatBs(mobile.fee));
 
@@ -571,6 +604,7 @@ function openModal(id) {
 
   const modal = document.getElementById(id);
   if (!modal) return;
+  dcLastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.classList.add('is-open');
@@ -579,14 +613,17 @@ function openModal(id) {
 function closeModal(id) {
   if (!id) return;
   document.getElementById(id)?.classList.remove('is-open');
+  if (dcLastFocusedElement && document.contains(dcLastFocusedElement)) {
+    dcLastFocusedElement.focus();
+  }
+  dcLastFocusedElement = null;
 }
 
 function renderMobileTariffModal() {
   const container = document.getElementById('tariff-table-body');
   if (!container) return;
 
-  container.textContent = '';
-
+  const fragment = document.createDocumentFragment();
   DC_TARIFF_SUMMARY.forEach((row) => {
     const item = document.createElement('div');
     item.className = 'dc-tariff-row';
@@ -604,8 +641,10 @@ function renderMobileTariffModal() {
     note.textContent = row.note;
 
     item.append(title, meta, note);
-    container.appendChild(item);
+    fragment.appendChild(item);
   });
+
+  container.replaceChildren(fragment);
 }
 
 function calcVuelto() {
@@ -630,8 +669,7 @@ function lookupHistoricalRate() {
   const box = document.getElementById('calendar-result-box');
   if (!dateInput || !box) return;
 
-  box.textContent = '';
-
+  const fragment = document.createDocumentFragment();
   const p1 = document.createElement('p');
   p1.className = 'font-bold text-purple-400';
   p1.textContent = `Fecha: ${dateInput}`;
@@ -644,7 +682,8 @@ function lookupHistoricalRate() {
   p3.className = 'text-[11px] dc-muted';
   p3.textContent = 'Nota: sin histórico por fecha conectado; muestra la última referencia cargada.';
 
-  box.append(p1, p2, p3);
+  fragment.append(p1, p2, p3);
+  box.replaceChildren(fragment);
 }
 
 function setTextById(id, text) {
@@ -654,7 +693,6 @@ function setTextById(id, text) {
 
 function populateHistoryModal() {
   const { USD, EUR, USDT } = DC_STATE.rates;
-
   setTextById('hist-usd-val', `${formatNumber(USD, 2)} Bs`);
   setTextById('hist-eur-val', `${formatNumber(EUR, 2)} Bs`);
   setTextById('hist-usdt-val', `${formatNumber(USDT, 2)} Bs`);
@@ -745,17 +783,27 @@ async function downloadReceiptImage(existingCanvas) {
   showToast('Recibo descargado');
 }
 
+window.DayCambio = Object.freeze({
+  version: '2026.12.30',
+  state: DC_STATE,
+  refreshRates: () => fetchLatestRates(true),
+  setMobileFeeMode,
+  setAccentTheme,
+  toggleDarkMode
+});
+
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
-    document.querySelectorAll('.dc-modal-backdrop.is-open').forEach((modal) => {
-      modal.classList.remove('is-open');
-    });
+    const openModalEl = document.querySelector('.dc-modal-backdrop.is-open');
+    if (openModalEl?.id) {
+      closeModal(openModalEl.id);
+    }
   }
 });
 
 document.addEventListener('click', (event) => {
-  if (event.target.classList?.contains('dc-modal-backdrop')) {
-    event.target.classList.remove('is-open');
+  if (event.target?.classList?.contains('dc-modal-backdrop')) {
+    closeModal(event.target.id);
   }
 });
 
