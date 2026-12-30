@@ -2,7 +2,7 @@ const DC_STORAGE = {
   theme: 'daycambio_theme_mode',
   accent: 'daycambio_neon',
   customRate: 'daycambio_custom_rate',
-  igtf: 'daycambio_igtf'
+  mobileMode: 'daycambio_mobile_fee_mode'
 };
 
 const DC_MIN_MOBILE_FEE = 14.0;
@@ -18,6 +18,95 @@ const DC_CURRENCY_SYMBOLS = {
   VES: 'Bs.'
 };
 
+const DC_MOBILE_FEE_PROFILES = {
+  P2P: {
+    key: 'P2P',
+    rate: 0.003,
+    min: DC_MIN_MOBILE_FEE,
+    payer: 'Quien envía',
+    label: 'Pago Móvil P2P (0,30%, mín. Bs. 14)'
+  },
+  P2C: {
+    key: 'P2C',
+    rate: 0.015,
+    min: DC_MIN_MOBILE_FEE,
+    payer: 'El comercio',
+    label: 'Pago Móvil P2C (hasta 1,50%, mín. Bs. 14)'
+  },
+  C2P_INTER: {
+    key: 'C2P_INTER',
+    rate: 0.02,
+    min: DC_MIN_MOBILE_FEE,
+    payer: 'El comercio',
+    label: 'C2P interbancario (hasta 2%, mín. Bs. 14)'
+  },
+  C2P_SAME: {
+    key: 'C2P_SAME',
+    rate: 0.0175,
+    min: DC_MIN_MOBILE_FEE,
+    payer: 'El comercio',
+    label: 'C2P mismo banco (1,75%, mín. Bs. 14)'
+  },
+  TRANSFER_SAME: {
+    key: 'TRANSFER_SAME',
+    rate: 0,
+    min: 0,
+    payer: '—',
+    label: 'Transferencia mismo banco (sin comisión / mínima)'
+  }
+};
+
+const DC_TARIFF_SUMMARY = [
+  {
+    channel: 'Pago Móvil P2P (persona a persona)',
+    fee: '0,30%, mín. Bs. 14',
+    payer: 'Quien envía',
+    note: 'En montos bajos el piso de Bs. 14 pesa más que el 0,30%.'
+  },
+  {
+    channel: 'Pago Móvil P2C (a comercio)',
+    fee: 'Hasta 1,50%, mín. Bs. 14',
+    payer: 'El comercio',
+    note: 'Suele trasladarse al precio final.'
+  },
+  {
+    channel: 'Pago Móvil C2P',
+    fee: 'Hasta 2% interbancario / 1,75% mismo banco',
+    payer: 'El comercio',
+    note: 'Mínimo Bs. 14; de las modalidades más costosas.'
+  },
+  {
+    channel: 'Tarjeta de débito (POS)',
+    fee: '1,5% a 2%',
+    payer: 'El comercio',
+    note: 'Rango similar al Pago Móvil P2C.'
+  },
+  {
+    channel: 'Tarjeta de crédito (POS)',
+    fee: '3% a 5%',
+    payer: 'El comercio',
+    note: 'Tope mensual POS banco: Bs. 23.771 (referencial).'
+  },
+  {
+    channel: 'Biopago / botón de pago',
+    fee: 'Variable según rubro',
+    payer: 'El comercio',
+    note: 'Sujeto a topes del BCV para puntos de venta.'
+  },
+  {
+    channel: 'Transferencia interbancaria',
+    fee: '0,30% a 2%, mín. Bs. 14',
+    payer: 'Según modalidad',
+    note: 'Comparte riel P2P/C2P en banca en línea.'
+  },
+  {
+    channel: 'Transferencia mismo banco',
+    fee: 'Sin comisión o mínima',
+    payer: '—',
+    note: 'Suele ser la opción más económica.'
+  }
+];
+
 let dcToastTimer = null;
 let dcLastNotifiedRate = null;
 
@@ -27,13 +116,18 @@ function loadCustomRate() {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 900.0;
 }
 
+function loadMobileFeeMode() {
+  const saved = String(localStorage.getItem(DC_STORAGE.mobileMode) || 'P2P').toUpperCase();
+  return DC_MOBILE_FEE_PROFILES[saved] ? saved : 'P2P';
+}
+
 const initialCustomRate = loadCustomRate();
 
 const DC_STATE = {
   currency: 'USD',
   isVesToForeign: false,
   rateMode: 'today', // 'today' | 'tomorrow'
-  igtfEnabled: localStorage.getItem(DC_STORAGE.igtf) === 'true',
+  mobileFeeMode: loadMobileFeeMode(),
   customRate: initialCustomRate,
   rates: {
     USD: 880.12,
@@ -156,11 +250,8 @@ function loadSavedTheme() {
   const savedAccent = localStorage.getItem(DC_STORAGE.accent) || '#00f5d4';
   setAccentTheme(savedAccent);
 
-  const switchBtn = document.getElementById('switch-igtf');
-  if (switchBtn) {
-    switchBtn.setAttribute('aria-pressed', String(DC_STATE.igtfEnabled));
-    switchBtn.classList.toggle('is-checked', DC_STATE.igtfEnabled);
-  }
+  const selector = document.getElementById('mobile-fee-mode');
+  if (selector) selector.value = DC_STATE.mobileFeeMode;
 }
 
 function getActiveRate(currency = DC_STATE.currency) {
@@ -217,16 +308,50 @@ function clearCalculator() {
   calculateConversion();
 }
 
-function toggleIGTF() {
-  DC_STATE.igtfEnabled = !DC_STATE.igtfEnabled;
-  localStorage.setItem(DC_STORAGE.igtf, String(DC_STATE.igtfEnabled));
+function setMobileFeeMode(mode) {
+  const upper = String(mode || 'P2P').toUpperCase();
+  DC_STATE.mobileFeeMode = DC_MOBILE_FEE_PROFILES[upper] ? upper : 'P2P';
+  localStorage.setItem(DC_STORAGE.mobileMode, DC_STATE.mobileFeeMode);
 
-  const btn = document.getElementById('switch-igtf');
-  if (btn) {
-    btn.setAttribute('aria-pressed', String(DC_STATE.igtfEnabled));
-    btn.classList.toggle('is-checked', DC_STATE.igtfEnabled);
+  const selector = document.getElementById('mobile-fee-mode');
+  if (selector && selector.value !== DC_STATE.mobileFeeMode) {
+    selector.value = DC_STATE.mobileFeeMode;
   }
   calculateConversion();
+}
+
+function calculateMobileFeeBreakdown(baseBs, mode = DC_STATE.mobileFeeMode, hasAmount = true) {
+  const profile = DC_MOBILE_FEE_PROFILES[mode] || DC_MOBILE_FEE_PROFILES.P2P;
+
+  if (!hasAmount || baseBs <= 0) {
+    return {
+      profile,
+      fee: 0,
+      minApplied: false,
+      effectivePct: 0
+    };
+  }
+
+  if (profile.rate === 0 && profile.min === 0) {
+    return {
+      profile,
+      fee: 0,
+      minApplied: false,
+      effectivePct: 0
+    };
+  }
+
+  const pctFee = baseBs * profile.rate;
+  const fee = Math.max(pctFee, profile.min);
+  const minApplied = profile.min > 0 && pctFee < profile.min;
+  const effectivePct = baseBs > 0 ? (fee / baseBs) * 100 : 0;
+
+  return {
+    profile,
+    fee,
+    minApplied,
+    effectivePct
+  };
 }
 
 function updateRateModeUI() {
@@ -258,8 +383,14 @@ async function fetchLatestRates(showFeedback = false) {
   const icon = document.getElementById('refresh-icon');
   if (icon) icon.classList.add('animate-spin');
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
   try {
-    const res = await fetch('https://ve.dolarapi.com/v1/dolares', { cache: 'no-store' });
+    const res = await fetch('https://ve.dolarapi.com/v1/dolares', {
+      cache: 'no-store',
+      signal: controller.signal
+    });
     if (res.ok) {
       const data = await res.json();
       const bcv = data.find((d) => d.fuente === 'oficial' || d.key === 'oficial');
@@ -299,8 +430,9 @@ async function fetchLatestRates(showFeedback = false) {
       showToast('No se pudo actualizar; usando respaldo');
     }
   } catch {
-    if (showFeedback) showToast('Sin conexión; usando tasas locales');
+    if (showFeedback) showToast('Sin conexión o tiempo agotado; usando tasas locales');
   } finally {
+    clearTimeout(timeoutId);
     if (icon) icon.classList.remove('animate-spin');
   }
 
@@ -312,13 +444,9 @@ function actualizarVistaTasas() {
   const activeEur = getActiveRate('EUR');
   const activeUsdt = DC_STATE.rates.USDT;
 
-  const usdEl = document.getElementById('rate-usd');
-  const eurEl = document.getElementById('rate-eur');
-  const usdtEl = document.getElementById('rate-usdt');
-
-  if (usdEl) usdEl.textContent = formatNumber(activeUsd, 2);
-  if (eurEl) eurEl.textContent = formatNumber(activeEur, 2);
-  if (usdtEl) usdtEl.textContent = formatNumber(activeUsdt, 2);
+  setTextById('rate-usd', formatNumber(activeUsd, 2));
+  setTextById('rate-eur', formatNumber(activeEur, 2));
+  setTextById('rate-usdt', formatNumber(activeUsdt, 2));
 
   const today = new Date().toLocaleDateString('es-VE', {
     day: 'numeric',
@@ -328,8 +456,7 @@ function actualizarVistaTasas() {
   const modeLabel = DC_STATE.rateMode === 'tomorrow' ? 'Tasa Mañana (Est.)' : 'Tasa Hoy';
   DC_STATE.lastUpdatedLabel = `Actualizado · ${today} (${modeLabel})`;
 
-  const dateLabel = document.getElementById('update-date-label');
-  if (dateLabel) dateLabel.textContent = DC_STATE.lastUpdatedLabel;
+  setTextById('update-date-label', DC_STATE.lastUpdatedLabel);
 
   updateRateModeUI();
   calculateConversion();
@@ -354,53 +481,51 @@ function checkAndNotifyRateChange(oldRate, newRate) {
 
 function calculateConversion() {
   const input = document.getElementById('main-amount');
-  const amount = parseDecimal(input ? input.value : 0);
+  const rawText = String(input?.value || '').trim();
+  const hasAmount = rawText.length > 0;
+  const amount = parseDecimal(rawText);
   const currentRate = getActiveRate(DC_STATE.currency);
   const decimals = DC_STATE.currency === 'COP' || DC_STATE.currency === 'ARS' ? 4 : 2;
 
-  const refLabel = document.getElementById('rate-reference-label');
-  if (refLabel) {
-    refLabel.textContent = `1 ${DC_STATE.currency} = ${formatNumber(currentRate, decimals)} Bs.`;
-  }
-
-  const resSymbol = document.getElementById('result-symbol');
-  const resVal = document.getElementById('main-result');
-  const feeBankEl = document.getElementById('fee-bank');
-  const feeMobileEl = document.getElementById('fee-mobile');
-  const feeIgtfEl = document.getElementById('fee-igtf-val');
-  const totalFeesEl = document.getElementById('total-with-fees');
+  setTextById(
+    'rate-reference-label',
+    `1 ${DC_STATE.currency} = ${formatNumber(currentRate, decimals)} Bs.`
+  );
 
   if (DC_STATE.isVesToForeign) {
     const convertedForeign = currentRate > 0 ? amount / currentRate : 0;
-    if (resSymbol) resSymbol.textContent = getCurrencySymbol(DC_STATE.currency);
-    if (resVal) resVal.textContent = formatNumber(convertedForeign, 2);
+    setTextById('result-symbol', getCurrencySymbol(DC_STATE.currency));
+    setTextById('main-result', formatNumber(convertedForeign, 2));
 
-    if (feeBankEl) feeBankEl.textContent = 'No aplica';
-    if (feeMobileEl) feeMobileEl.textContent = 'No aplica';
-    if (feeIgtfEl) feeIgtfEl.textContent = 'No aplica';
-    if (totalFeesEl) {
-      totalFeesEl.textContent = `${getCurrencySymbol(DC_STATE.currency)} ${formatNumber(convertedForeign, 2)}`;
-    }
+    setTextById('fee-bank', 'No aplica');
+    setTextById('fee-mobile', 'No aplica');
+    setTextById('fee-mobile-note', 'Aplica solo en operaciones en Bs.');
+    setTextById(
+      'total-with-fees',
+      `${getCurrencySymbol(DC_STATE.currency)} ${formatNumber(convertedForeign, 2)}`
+    );
     return;
   }
 
   const baseBs = amount * currentRate;
   const bankFee = baseBs * 0.01;
-  const mobileFee = amount > 0 ? Math.max(baseBs * 0.005, DC_MIN_MOBILE_FEE) : DC_MIN_MOBILE_FEE;
+  const mobile = calculateMobileFeeBreakdown(baseBs, DC_STATE.mobileFeeMode, hasAmount);
+  const totalWithMobile = baseBs + mobile.fee;
 
-  const isIgtfEligible =
-    DC_STATE.igtfEnabled &&
-    (DC_STATE.currency === 'USD' || DC_STATE.currency === 'EUR' || DC_STATE.currency === 'USDT');
-  const igtfFee = isIgtfEligible ? baseBs * 0.03 : 0;
-  const totalWithBankAndIgtf = baseBs + bankFee + igtfFee;
+  setTextById('result-symbol', 'Bs.');
+  setTextById('main-result', formatNumber(baseBs, 2));
 
-  if (resSymbol) resSymbol.textContent = 'Bs.';
-  if (resVal) resVal.textContent = formatNumber(baseBs, 2);
+  setTextById('fee-bank', formatBs(bankFee));
+  setTextById('fee-mobile', formatBs(mobile.fee));
 
-  if (feeBankEl) feeBankEl.textContent = formatBs(bankFee);
-  if (feeMobileEl) feeMobileEl.textContent = formatBs(mobileFee);
-  if (feeIgtfEl) feeIgtfEl.textContent = formatBs(igtfFee);
-  if (totalFeesEl) totalFeesEl.textContent = formatBs(totalWithBankAndIgtf);
+  let noteText = `Paga: ${mobile.profile.payer}`;
+  if (hasAmount && baseBs > 0) {
+    noteText += mobile.minApplied
+      ? ` · Mín. Bs. 14 aplicado (efec. ${formatNumber(mobile.effectivePct, 1)}%)`
+      : ` · ${(mobile.profile.rate * 100).toFixed(2).replace('.', ',')}%`;
+  }
+  setTextById('fee-mobile-note', noteText);
+  setTextById('total-with-fees', formatBs(totalWithMobile));
 }
 
 async function copyResult() {
@@ -442,6 +567,7 @@ function openModal(id) {
   if (!id) return;
   if (id === 'modal-chart') populateHistoryModal();
   if (id === 'modal-regional') populateRegionalModal();
+  if (id === 'modal-tarifario') renderMobileTariffModal();
 
   const modal = document.getElementById(id);
   if (!modal) return;
@@ -453,6 +579,33 @@ function openModal(id) {
 function closeModal(id) {
   if (!id) return;
   document.getElementById(id)?.classList.remove('is-open');
+}
+
+function renderMobileTariffModal() {
+  const container = document.getElementById('tariff-table-body');
+  if (!container) return;
+
+  container.textContent = '';
+
+  DC_TARIFF_SUMMARY.forEach((row) => {
+    const item = document.createElement('div');
+    item.className = 'dc-tariff-row';
+
+    const title = document.createElement('div');
+    title.className = 'font-semibold';
+    title.textContent = row.channel;
+
+    const meta = document.createElement('div');
+    meta.className = 'text-xs';
+    meta.textContent = `${row.fee} · Paga: ${row.payer}`;
+
+    const note = document.createElement('div');
+    note.className = 'text-[11px] dc-muted';
+    note.textContent = row.note;
+
+    item.append(title, meta, note);
+    container.appendChild(item);
+  });
 }
 
 function calcVuelto() {
@@ -523,6 +676,7 @@ function generateReceipt() {
   const resultVal = document.getElementById('main-result')?.textContent || '0,00';
   const resultSym = document.getElementById('result-symbol')?.textContent || 'Bs.';
   const rate = getActiveRate(DC_STATE.currency);
+  const profile = DC_MOBILE_FEE_PROFILES[DC_STATE.mobileFeeMode] || DC_MOBILE_FEE_PROFILES.P2P;
   const baseLabel = DC_STATE.isVesToForeign
     ? `Bs. ${formatNumber(amount, 2)}`
     : `${getCurrencySymbol(DC_STATE.currency)} ${formatNumber(amount, 2)}`;
@@ -530,7 +684,7 @@ function generateReceipt() {
   setTextById('receipt-amount', `${resultSym} ${resultVal}`);
   setTextById(
     'receipt-details',
-    `Base: ${baseLabel} · Tasa: ${formatBs(rate)} · ${DC_STATE.lastUpdatedLabel}`
+    `Base: ${baseLabel} · Tasa: ${formatBs(rate)} · ${profile.label} · ${DC_STATE.lastUpdatedLabel}`
   );
   openModal('modal-receipt');
 }
