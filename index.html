@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DayCambio · Conversor de divisas a bolívares</title>
-  <meta name="description" content="Convierte USD, EUR, USDT y divisas regionales a bolívares con tasas BCV, comisiones e IGTF." />
+  <meta name="description" content="Convierte USD, EUR, USDT y divisas regionales a bolívares con tasas BCV y comisiones de Pago Móvil según Gaceta Oficial N° 43.427." />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#04050a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,10 +14,10 @@
   <style>
     :root {
       --bg: #04050a;
-      --neon: #00f5d4;
-      --neon-soft: rgba(0, 245, 212, 0.14);
-      --neon-mid: rgba(0, 245, 212, 0.36);
-      --glow: rgba(0, 245, 212, 0.30);
+      --neon: #14d8e8;
+      --neon-soft: rgba(20, 216, 232, 0.14);
+      --neon-mid: rgba(20, 216, 232, 0.34);
+      --glow: rgba(20, 216, 232, 0.24);
       --panel: rgba(12, 16, 28, 0.86);
       --panel-solid: #0c101d;
       --surface-soft: rgba(255, 255, 255, 0.05);
@@ -84,7 +84,7 @@
       animation: scrollX 22s linear infinite;
     }
     .ticker span i { color: var(--neon); font-style: normal; }
-    html.light .ticker span i { filter: brightness(0.62) saturate(1.3); }
+    html.light .ticker span i { filter: brightness(0.62) saturate(1.2); }
     @keyframes scrollX {
       from { transform: translateX(0); }
       to { transform: translateX(-50%); }
@@ -97,7 +97,7 @@
       padding: 18px 16px 24px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .hud-head {
@@ -113,7 +113,7 @@
       border-radius: 14px;
       flex-shrink: 0;
       border: 1px solid var(--neon);
-      box-shadow: 0 0 22px var(--glow);
+      box-shadow: 0 0 20px var(--glow);
     }
     .brand-icon { object-fit: cover; background: var(--surface-soft); }
     .brand-fallback {
@@ -131,7 +131,7 @@
       color: var(--neon);
       font-weight: 800;
     }
-    html.light .hud-head .tag { filter: brightness(0.62) saturate(1.3); }
+    html.light .hud-head .tag { filter: brightness(0.62) saturate(1.2); }
     .hud-head h1 {
       margin: 2px 0 0;
       font-size: 24px;
@@ -160,7 +160,7 @@
       position: relative;
       display: grid;
       place-items: center;
-      padding: 6px 0;
+      padding: 4px 0;
     }
     .ring {
       width: min(324px, 88vw);
@@ -170,7 +170,7 @@
       padding: 12px;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 58px var(--glow), 0 0 18px var(--neon-mid);
+      box-shadow: 0 0 48px var(--glow), 0 0 16px var(--neon-mid);
       transition: background 0.25s ease, box-shadow 0.25s ease;
     }
     .dial-core {
@@ -236,7 +236,7 @@
       font-weight: 700;
       margin-top: 2px;
     }
-    html.light .dial-core .rate-ref { filter: brightness(0.62) saturate(1.3); }
+    html.light .dial-core .rate-ref { filter: brightness(0.62) saturate(1.2); }
     .amount-box {
       margin-top: 6px;
       display: flex;
@@ -309,7 +309,7 @@
       border-color: var(--neon);
       color: var(--ink-on-neon);
       background: var(--neon);
-      box-shadow: 0 0 18px var(--glow);
+      box-shadow: 0 0 16px var(--glow);
     }
 
     .capsules {
@@ -329,9 +329,10 @@
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
+      font-family: inherit;
     }
     .cap strong { color: var(--neon); font-variant-numeric: tabular-nums; }
-    html.light .cap strong { filter: brightness(0.62) saturate(1.3); }
+    html.light .cap strong { filter: brightness(0.62) saturate(1.2); }
 
     .palette {
       display: flex;
@@ -349,7 +350,7 @@
     .dot.active {
       border-color: var(--text-strong);
       transform: scale(1.18);
-      box-shadow: 0 0 16px var(--neon);
+      box-shadow: 0 0 14px var(--neon);
     }
 
     .cmd-bar {
@@ -362,7 +363,7 @@
       border-radius: 999px;
       background: var(--cmd-bg);
       border: 1px solid var(--neon-mid);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 24px var(--neon-soft);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 20px var(--neon-soft);
       backdrop-filter: blur(20px);
       display: flex;
       justify-content: space-around;
@@ -385,7 +386,7 @@
       color: var(--ink-on-neon);
       font-weight: 900;
       padding: 9px 18px;
-      box-shadow: 0 0 16px var(--glow);
+      box-shadow: 0 0 14px var(--glow);
     }
 
     .modal-bg {
@@ -402,20 +403,22 @@
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 360px;
+      max-width: 390px;
+      max-height: 86vh;
+      overflow-y: auto;
       border-radius: 24px;
       padding: 18px;
       background: var(--panel-solid);
       color: var(--text);
       border: 1px solid var(--neon-mid);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 28px var(--neon-soft);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 24px var(--neon-soft);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .modal h2 { margin: 0; font-size: 17px; color: var(--neon); }
-    html.light .modal h2 { filter: brightness(0.62) saturate(1.3); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    html.light .modal h2 { filter: brightness(0.62) saturate(1.2); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .close-btn {
       border: 1px solid var(--line);
       background: var(--surface-soft);
@@ -425,6 +428,7 @@
       border-radius: 50%;
       cursor: pointer;
       font-weight: 800;
+      flex-shrink: 0;
     }
     .field {
       width: 100%;
@@ -433,20 +437,62 @@
       border: 1px solid var(--neon-mid);
       background: var(--surface-soft);
       color: var(--text-strong);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       font-family: inherit;
+    }
+    .field option {
+      background: var(--panel-solid);
+      color: var(--text-strong);
     }
     .row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       font-size: 13px;
       color: var(--muted);
       padding: 8px 10px;
       border-radius: 12px;
       background: var(--surface-soft);
     }
-    .row strong { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+    .row strong { color: var(--text-strong); font-variant-numeric: tabular-nums; text-align: right; }
+    .note-text {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .tariff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tariff-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tariff-card strong {
+      font-size: 12px;
+      color: var(--text-strong);
+    }
+    .tariff-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon);
+    }
+    html.light .tariff-meta { filter: brightness(0.62) saturate(1.2); }
+    .tariff-card p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
     .btn-primary {
       width: 100%;
       border: 0;
@@ -458,17 +504,17 @@
       font-size: 13px;
       cursor: pointer;
       font-family: inherit;
-      box-shadow: 0 0 18px var(--glow);
+      box-shadow: 0 0 16px var(--glow);
     }
     .btn-ghost {
       width: 100%;
       border: 1px solid var(--line);
-      padding: 12px;
+      padding: 11px;
       border-radius: 12px;
       background: var(--surface-soft);
       color: var(--text-strong);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       font-family: inherit;
     }
@@ -502,7 +548,7 @@
       color: var(--neon);
       font-weight: 800;
     }
-    html.light .receipt-brand span { filter: brightness(0.62) saturate(1.3); }
+    html.light .receipt-brand span { filter: brightness(0.62) saturate(1.2); }
     .receipt-amount {
       font-size: 30px;
       font-weight: 900;
@@ -598,21 +644,21 @@
     </div>
 
     <div class="capsules">
-      <button class="cap" type="button" id="btn-igtf">
-        <span>IGTF (3%)</span>
-        <strong id="igtf-state">OFF</strong>
-      </button>
       <button class="cap" type="button" id="btn-fees">
-        <span>Comisión</span>
-        <strong id="fee-preview">Bs. 0,00</strong>
+        <span>Pago Móvil</span>
+        <strong id="fee-preview">Bs. 14,00</strong>
+      </button>
+      <button class="cap" type="button" data-open="modal-tarifario">
+        <span>Gaceta BCV</span>
+        <strong>43.427</strong>
       </button>
     </div>
 
     <div class="palette" id="palette">
-      <button class="dot active" data-color="#00f5d4" type="button" style="background:#00f5d4" aria-label="Turquesa"></button>
-      <button class="dot" data-color="#a855f7" type="button" style="background:#a855f7" aria-label="Morado"></button>
-      <button class="dot" data-color="#ec4899" type="button" style="background:#ec4899" aria-label="Rosado"></button>
-      <button class="dot" data-color="#38bdf8" type="button" style="background:#38bdf8" aria-label="Azul"></button>
+      <button class="dot active" data-color="#14d8e8" type="button" style="background:#14d8e8" aria-label="Turquesa"></button>
+      <button class="dot" data-color="#c084fc" type="button" style="background:#c084fc" aria-label="Lila"></button>
+      <button class="dot" data-color="#f472b6" type="button" style="background:#f472b6" aria-label="Rosado"></button>
+      <button class="dot" data-color="#60a5fa" type="button" style="background:#60a5fa" aria-label="Azul"></button>
     </div>
   </main>
 
@@ -626,14 +672,36 @@
   <div class="modal-bg" id="modal-fees">
     <div class="modal">
       <div class="modal-head">
-        <h2>Desglose en Bolívares</h2>
+        <h2>Pago Móvil y Comisiones</h2>
         <button class="close-btn" type="button" data-close="modal-fees">×</button>
       </div>
+      <label class="note-text" for="mobile-fee-mode">Modalidad (Gaceta Oficial N° 43.427)</label>
+      <select class="field" id="mobile-fee-mode">
+        <option value="P2P">P2P · persona a persona (0,30%, mín. Bs. 14)</option>
+        <option value="P2C">P2C · a comercio (hasta 1,50%, mín. Bs. 14)</option>
+        <option value="C2P_INTER">C2P interbancario (hasta 2%, mín. Bs. 14)</option>
+        <option value="C2P_SAME">C2P mismo banco (1,75%, mín. Bs. 14)</option>
+        <option value="TRANSFER_SAME">Mismo banco (sin comisión / mínima)</option>
+      </select>
       <div class="row"><span>Base</span><strong id="f-base">Bs. 0,00</strong></div>
       <div class="row"><span>Transferencia (1%)</span><strong id="f-bank">Bs. 0,00</strong></div>
-      <div class="row"><span>Pago Móvil (mín. 14)</span><strong id="f-pm">Bs. 14,00</strong></div>
-      <div class="row"><span>IGTF (3%)</span><strong id="f-igtf">Bs. 0,00</strong></div>
-      <div class="row"><span>Total c/ banco + IGTF</span><strong id="f-total">Bs. 0,00</strong></div>
+      <div class="row"><span>Comisión Pago Móvil</span><strong id="f-pm">Bs. 14,00</strong></div>
+      <p class="note-text" id="f-pm-note"></p>
+      <div class="row"><span>Total c/ Pago Móvil</span><strong id="f-total">Bs. 0,00</strong></div>
+      <button class="btn-ghost" type="button" data-open="modal-tarifario">Ver tarifario completo (Gaceta 43.427)</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal-tarifario">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Tarifario BCV · Gaceta 43.427</h2>
+        <button class="close-btn" type="button" data-close="modal-tarifario">×</button>
+      </div>
+      <p class="note-text">
+        Aviso oficial del BCV publicado en la <strong>Gaceta Oficial N° 43.427</strong> (31 de julio de 2026, vigente desde agosto). El mínimo de <strong>Bs. 14,00</strong> aplica como piso en operaciones de Pago Móvil Interbancario y como cobro fijo en operaciones no aprobadas o reversadas.
+      </p>
+      <div class="tariff-list" id="tariff-list"></div>
     </div>
   </div>
 
@@ -690,7 +758,7 @@
         <div id="rcp-amount" class="receipt-amount">Bs. 0,00</div>
         <div id="rcp-meta" class="receipt-meta"></div>
         <div class="receipt-lines">
-          <div class="receipt-line"><span>Comisión / IGTF</span><strong id="rcp-fees">Bs. 0,00</strong></div>
+          <div class="receipt-line"><span id="rcp-fee-label">Pago Móvil</span><strong id="rcp-fees">Bs. 14,00</strong></div>
           <div class="receipt-line"><span>Total estimado</span><strong id="rcp-total">Bs. 0,00</strong></div>
         </div>
         <div id="rcp-date" class="receipt-date"></div>
@@ -705,21 +773,87 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const ALLOWED_COLORS = ['#00f5d4', '#a855f7', '#ec4899', '#38bdf8'];
+    const ALLOWED_COLORS = ['#14d8e8', '#c084fc', '#f472b6', '#60a5fa'];
     const SYMBOLS = { USD: '$', EUR: '€', USDT: '₮', BRL: 'R$', COP: 'COL$', ARS: 'ARS$', CUSTOM: '★' };
 
+    const MOBILE_FEE_PROFILES = {
+      P2P: { rate: 0.003, min: 14, payer: 'Quien envía', short: 'P2P', label: 'Pago Móvil P2P (0,30%, mín. Bs. 14)' },
+      P2C: { rate: 0.015, min: 14, payer: 'El comercio', short: 'P2C', label: 'Pago Móvil P2C (hasta 1,50%, mín. Bs. 14)' },
+      C2P_INTER: { rate: 0.02, min: 14, payer: 'El comercio', short: 'C2P interb.', label: 'C2P interbancario (hasta 2%, mín. Bs. 14)' },
+      C2P_SAME: { rate: 0.0175, min: 14, payer: 'El comercio', short: 'C2P mismo b.', label: 'C2P mismo banco (1,75%, mín. Bs. 14)' },
+      TRANSFER_SAME: { rate: 0, min: 0, payer: '—', short: 'Mismo banco', label: 'Transferencia mismo banco' }
+    };
+
+    const TARIFF_SUMMARY = [
+      {
+        channel: 'Pago Móvil P2P (persona a persona)',
+        fee: '0,30%, mínimo Bs. 14',
+        payer: 'Quien envía',
+        note: 'En montos bajos, el mínimo de Bs. 14 puede representar un porcentaje efectivo mayor al 0,30%.'
+      },
+      {
+        channel: 'Pago Móvil P2C (a comercio)',
+        fee: 'Hasta 1,50%, mínimo Bs. 14',
+        payer: 'El comercio',
+        note: 'El comercio suele trasladar este costo al precio final.'
+      },
+      {
+        channel: 'Pago Móvil C2P',
+        fee: 'Hasta 2% (interbancario) / 1,75% (mismo banco)',
+        payer: 'El comercio',
+        note: 'Mínimo de Bs. 14; es la modalidad más costosa de Pago Móvil.'
+      },
+      {
+        channel: 'Operaciones no aprobadas o reversadas',
+        fee: 'Cobro fijo de Bs. 14',
+        payer: 'Quien opera',
+        note: 'Frente a los Bs. 2 anteriores.'
+      },
+      {
+        channel: 'Tarjeta de débito (punto de venta)',
+        fee: 'Entre 1,5% y 2%',
+        payer: 'El comercio',
+        note: 'Rango similar al del Pago Móvil P2C.'
+      },
+      {
+        channel: 'Tarjeta de crédito (punto de venta)',
+        fee: 'Entre 3% y 5%',
+        payer: 'El comercio',
+        note: 'Tope mensual de mantenimiento del POS propiedad del banco: Bs. 23.771.'
+      },
+      {
+        channel: 'Biopago / botón de pago',
+        fee: 'Variable según rubro y tarifas BCV',
+        payer: 'El comercio',
+        note: 'No puede superar los topes fijados por el BCV para puntos de venta.'
+      },
+      {
+        channel: 'Transferencia interbancaria',
+        fee: '0,30% a 2%, mínimo Bs. 14',
+        payer: 'Según modalidad',
+        note: 'Corre por el mismo riel del Pago Móvil Interbancario.'
+      },
+      {
+        channel: 'Transferencia mismo banco',
+        fee: 'Sin comisión o mínima',
+        payer: '—',
+        note: 'Suele ser la opción más económica.'
+      }
+    ];
+
     const rawColor = (localStorage.getItem('daycambio_neon') || '').toLowerCase();
-    const SAVED_THEME = ALLOWED_COLORS.includes(rawColor) ? rawColor : '#00f5d4';
+    const SAVED_THEME = ALLOWED_COLORS.includes(rawColor) ? rawColor : '#14d8e8';
     const rawMode = localStorage.getItem('daycambio_theme_mode');
     const SAVED_MODE = rawMode === 'light' ? 'light' : 'dark';
     const savedCustom = Number.parseFloat(String(localStorage.getItem('daycambio_custom_rate') || '').replace(',', '.'));
+    const savedFeeMode = (localStorage.getItem('daycambio_mobile_fee_mode') || 'P2P').toUpperCase();
 
     const STATE = {
       themeMode: SAVED_MODE,
       currency: 'USD',
       isVesToForeign: false,
       rateMode: 'today',
-      igtf: false,
+      mobileFeeMode: MOBILE_FEE_PROFILES[savedFeeMode] ? savedFeeMode : 'P2P',
       syncStatus: 'Respaldo',
       customRate: Number.isFinite(savedCustom) && savedCustom > 0 ? savedCustom : 900.0,
       rates: {
@@ -767,13 +901,13 @@
     }
 
     function setNeon(hex) {
-      const safe = ALLOWED_COLORS.includes(String(hex).toLowerCase()) ? hex.toLowerCase() : '#00f5d4';
+      const safe = ALLOWED_COLORS.includes(String(hex).toLowerCase()) ? hex.toLowerCase() : '#14d8e8';
       const { r, g, b } = hexToRgb(safe);
       const root = document.documentElement.style;
       root.setProperty('--neon', safe);
       root.setProperty('--neon-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
-      root.setProperty('--neon-mid', `rgba(${r}, ${g}, ${b}, 0.36)`);
-      root.setProperty('--glow', `rgba(${r}, ${g}, ${b}, 0.30)`);
+      root.setProperty('--neon-mid', `rgba(${r}, ${g}, ${b}, 0.34)`);
+      root.setProperty('--glow', `rgba(${r}, ${g}, ${b}, 0.24)`);
       localStorage.setItem('daycambio_neon', safe);
       document.querySelectorAll('#palette .dot').forEach((d) => {
         d.classList.toggle('active', d.dataset.color === safe);
@@ -807,6 +941,18 @@
       return STATE.rates[c] || STATE.rates.USD;
     }
 
+    function getMobileFeeBreakdown(baseBs) {
+      const profile = MOBILE_FEE_PROFILES[STATE.mobileFeeMode] || MOBILE_FEE_PROFILES.P2P;
+      if (baseBs <= 0 || (profile.rate === 0 && profile.min === 0)) {
+        return { profile, fee: 0, minApplied: false, effectivePct: 0 };
+      }
+      const pctFee = baseBs * profile.rate;
+      const fee = Math.max(pctFee, profile.min);
+      const minApplied = profile.min > 0 && pctFee < profile.min;
+      const effectivePct = (fee / baseBs) * 100;
+      return { profile, fee, minApplied, effectivePct };
+    }
+
     function renderTicker() {
       const items = [
         `USD BCV <i>${fmt(activeRate('USD'))}</i>`,
@@ -818,6 +964,28 @@
       ];
       const joined = [...items, ...items].map((t) => `<span>${t}</span>`).join('');
       document.getElementById('ticker-track').innerHTML = joined;
+    }
+
+    function renderTariffList() {
+      const list = document.getElementById('tariff-list');
+      list.textContent = '';
+      TARIFF_SUMMARY.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'tariff-card';
+
+        const title = document.createElement('strong');
+        title.textContent = item.channel;
+
+        const meta = document.createElement('div');
+        meta.className = 'tariff-meta';
+        meta.textContent = `${item.fee} · Paga: ${item.payer}`;
+
+        const note = document.createElement('p');
+        note.textContent = item.note;
+
+        card.append(title, meta, note);
+        list.appendChild(card);
+      });
     }
 
     function calculate() {
@@ -840,26 +1008,32 @@
         document.getElementById('f-base').textContent = formatted;
         document.getElementById('f-bank').textContent = 'No aplica';
         document.getElementById('f-pm').textContent = 'No aplica';
-        document.getElementById('f-igtf').textContent = 'No aplica';
+        document.getElementById('f-pm-note').textContent = 'La comisión en bolívares aplica solo al convertir hacia Bs.';
         document.getElementById('f-total').textContent = formatted;
         return;
       }
 
       const base = amt * rate;
       const bank = base * 0.01;
-      const pm = amt > 0 ? Math.max(base * 0.005, 14) : 14;
-      const igtf = STATE.igtf && ['USD', 'EUR', 'USDT'].includes(STATE.currency) ? base * 0.03 : 0;
-      const total = base + bank + igtf;
+      const pm = getMobileFeeBreakdown(base);
+      const total = base + pm.fee;
       const formatted = `Bs. ${fmt(base)}`;
 
       document.getElementById('res-label').textContent = 'RESULTADO BS.';
       resEl.textContent = formatted;
       fitResultSize(resEl, formatted);
-      document.getElementById('fee-preview').textContent = `Bs. ${fmt(bank + igtf)}`;
+      document.getElementById('fee-preview').textContent = `Bs. ${fmt(pm.fee)}`;
       document.getElementById('f-base').textContent = formatted;
       document.getElementById('f-bank').textContent = `Bs. ${fmt(bank)}`;
-      document.getElementById('f-pm').textContent = `Bs. ${fmt(pm)}`;
-      document.getElementById('f-igtf').textContent = `Bs. ${fmt(igtf)}`;
+      document.getElementById('f-pm').textContent = `Bs. ${fmt(pm.fee)}`;
+
+      let note = `Paga: ${pm.profile.payer}`;
+      if (base > 0) {
+        note += pm.minApplied
+          ? ` · Mín. Bs. 14 aplicado (efectivo ${fmt(pm.effectivePct, 1)}%).`
+          : ` · Tarifa nominal ${fmt(pm.profile.rate * 100, 2)}%.`;
+      }
+      document.getElementById('f-pm-note').textContent = note;
       document.getElementById('f-total').textContent = `Bs. ${fmt(total)}`;
     }
 
@@ -942,19 +1116,26 @@
     }
 
     function calcVuelto() {
-      const diff = parseNum(document.getElementById('v-paid').value) - parseNum(document.getElementById('v-bill').value);
+      const bill = parseNum(document.getElementById('v-bill').value);
+      const paid = parseNum(document.getElementById('v-paid').value);
+      const diff = paid - bill;
+      const usdEl = document.getElementById('v-usd');
+      const bsEl = document.getElementById('v-bs');
       if (diff >= 0) {
-        document.getElementById('v-usd').textContent = `$ ${fmt(diff)}`;
-        document.getElementById('v-bs').textContent = `Bs. ${fmt(diff * activeRate('USD'))}`;
+        usdEl.textContent = `$ ${fmt(diff)}`;
+        bsEl.textContent = `Bs. ${fmt(diff * activeRate('USD'))}`;
       } else {
-        document.getElementById('v-usd').textContent = `Faltan $ ${fmt(Math.abs(diff))}`;
-        document.getElementById('v-bs').textContent = 'Insuficiente';
+        usdEl.textContent = `Faltan $ ${fmt(Math.abs(diff))}`;
+        bsEl.textContent = 'Monto insuficiente';
       }
     }
 
     function openModal(id) {
-      if (id === 'modal-custom') document.getElementById('custom-input').value = STATE.customRate;
-      fillHistory();
+      if (id === 'modal-tarifario') renderTariffList();
+      if (id === 'modal-history') fillHistory();
+      if (id === 'modal-custom') {
+        document.getElementById('custom-input').value = fmt(STATE.customRate);
+      }
       document.getElementById(id)?.classList.add('open');
     }
 
@@ -964,189 +1145,157 @@
 
     function openReceipt() {
       const amt = parseNum(document.getElementById('amount-input').value);
-      const mode = STATE.rateMode === 'today' ? 'Hoy' : 'Estimada';
+      const rate = activeRate();
+      const profile = MOBILE_FEE_PROFILES[STATE.mobileFeeMode] || MOBILE_FEE_PROFILES.P2P;
+      const base = STATE.isVesToForeign ? amt : amt * rate;
+      const pm = STATE.isVesToForeign ? { fee: 0 } : getMobileFeeBreakdown(base);
+
       document.getElementById('rcp-amount').textContent = document.getElementById('main-result').textContent;
-      document.getElementById('rcp-meta').textContent =
-        `Base: ${fmt(amt)} ${STATE.isVesToForeign ? 'Bs.' : STATE.currency} · Tasa (${mode}): ${fmt(activeRate())} Bs.`;
-      document.getElementById('rcp-fees').textContent = document.getElementById('fee-preview').textContent;
-      document.getElementById('rcp-total').textContent = document.getElementById('f-total').textContent;
-      document.getElementById('rcp-date').textContent = new Date().toLocaleString('es-VE', { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('rcp-meta').textContent = `Tasa ${STATE.currency}: Bs. ${fmt(rate, STATE.currency === 'COP' || STATE.currency === 'ARS' ? 4 : 2)}`;
+      document.getElementById('rcp-fee-label').textContent = `Pago Móvil (${profile.short})`;
+      document.getElementById('rcp-fees').textContent = STATE.isVesToForeign ? 'No aplica' : `Bs. ${fmt(pm.fee)}`;
+      document.getElementById('rcp-total').textContent = STATE.isVesToForeign
+        ? document.getElementById('main-result').textContent
+        : `Bs. ${fmt(base + pm.fee)}`;
+      document.getElementById('rcp-date').textContent = new Date().toLocaleString('es-VE');
       openModal('modal-receipt');
     }
 
     async function renderReceiptCanvas() {
-      if (typeof html2canvas === 'undefined') return null;
-      if (document.fonts?.ready) await document.fonts.ready;
-
-      const isLight = STATE.themeMode === 'light';
-      const accent = document.documentElement.style.getPropertyValue('--neon').trim() || '#00f5d4';
-      const bg = isLight ? '#f4f6fb' : '#070a14';
-      const fg = isLight ? '#020617' : '#ffffff';
-      const muted = isLight ? '#475569' : '#94a3b8';
-
-      const clone = document.createElement('div');
-      clone.style.cssText = `
-        position:fixed;left:-9999px;top:0;width:340px;padding:22px 20px;border-radius:20px;
-        background:${bg};color:${fg};border:2px solid ${accent};font-family:Inter,system-ui,sans-serif;
-        text-align:center;display:flex;flex-direction:column;gap:10px;
-      `;
-      clone.innerHTML = `
-        <div style="font-size:12px;font-weight:800;letter-spacing:0.16em;color:${accent};">DAYCAMBIO</div>
-        <div style="font-size:30px;font-weight:900;letter-spacing:-0.03em;overflow-wrap:anywhere;">${document.getElementById('rcp-amount').textContent}</div>
-        <div style="font-size:12px;color:${muted};font-weight:600;">${document.getElementById('rcp-meta').textContent}</div>
-        <div style="border-top:1px solid ${muted}33;padding-top:8px;font-size:12px;display:flex;justify-content:space-between;">
-          <span style="color:${muted};">Comisión / IGTF</span><strong>${document.getElementById('rcp-fees').textContent}</strong>
-        </div>
-        <div style="font-size:12px;display:flex;justify-content:space-between;">
-          <span style="color:${muted};">Total estimado</span><strong>${document.getElementById('rcp-total').textContent}</strong>
-        </div>
-        <div style="font-size:10px;color:${muted};">${document.getElementById('rcp-date').textContent}</div>
-      `;
-      document.body.appendChild(clone);
-      try {
-        return await html2canvas(clone, { scale: 2, backgroundColor: bg });
-      } finally {
-        document.body.removeChild(clone);
-      }
+      const card = document.getElementById('receipt-card');
+      if (!card || typeof html2canvas === 'undefined') return null;
+      return html2canvas(card, {
+        scale: 2,
+        backgroundColor: STATE.themeMode === 'light' ? '#f4f6fb' : '#070a14',
+        useCORS: true
+      });
     }
 
-    async function downloadReceipt() {
-      const canvas = await renderReceiptCanvas();
-      if (!canvas) return toast('No se pudo generar la imagen');
+    async function downloadReceipt(existingCanvas) {
+      const canvas = existingCanvas || await renderReceiptCanvas();
+      if (!canvas) return toast('No se pudo generar el recibo');
       const link = document.createElement('a');
-      link.download = 'DayCambio-Comprobante.png';
+      link.download = 'DayCambio-Recibo.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
-      toast('Foto PNG descargada');
+      toast('Recibo descargado');
     }
 
     async function shareReceipt() {
       try {
         const canvas = await renderReceiptCanvas();
-        if (!canvas) return toast('No se pudo generar la imagen');
+        if (!canvas) return toast('No se pudo generar el recibo');
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) {
-          await downloadReceipt();
-          toast('Se descargó el PNG por compatibilidad');
-          return;
-        }
-        const file = new File([blob], 'DayCambio-Comprobante.png', { type: 'image/png' });
+        if (!blob) return downloadReceipt(canvas);
+        const file = new File([blob], 'DayCambio-Recibo.png', { type: 'image/png' });
         if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
           await navigator.share({ files: [file] });
-          toast('Foto lista para enviar');
         } else {
-          await downloadReceipt();
-          toast('Tu navegador no comparte archivos; se descargó el PNG');
+          await downloadReceipt(canvas);
         }
       } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        await downloadReceipt();
-        toast('Se descargó el PNG como respaldo');
+        if (err?.name !== 'AbortError') toast('No se pudo compartir');
       }
     }
 
-    function bindEvents() {
-      const brandImg = document.getElementById('brand-img');
-      const brandFallback = document.getElementById('brand-fallback');
-      brandImg.addEventListener('error', () => {
-        brandImg.style.display = 'none';
-        brandFallback.style.display = 'grid';
-      });
-      document.getElementById('rcp-img').addEventListener('error', (e) => {
-        e.currentTarget.style.display = 'none';
-      });
+    // Fallback del ícono si no existe icon-192.png
+    document.getElementById('brand-img').addEventListener('error', (e) => {
+      e.target.style.display = 'none';
+      document.getElementById('brand-fallback').style.display = 'grid';
+    });
 
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        applyThemeMode(STATE.themeMode === 'light' ? 'dark' : 'light');
-        toast(STATE.themeMode === 'light' ? 'Tema claro activado' : 'Tema oscuro activado');
-      });
-      document.getElementById('btn-mode').addEventListener('click', () => {
-        STATE.rateMode = STATE.rateMode === 'today' ? 'tomorrow' : 'today';
-        document.getElementById('btn-mode').textContent = STATE.rateMode === 'today' ? 'HOY' : 'MAÑANA';
-        updateStatusTag();
-        renderTicker();
+    // Eventos
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      applyThemeMode(STATE.themeMode === 'light' ? 'dark' : 'light');
+    });
+    document.getElementById('btn-mode').addEventListener('click', (e) => {
+      STATE.rateMode = STATE.rateMode === 'today' ? 'tomorrow' : 'today';
+      e.target.textContent = STATE.rateMode === 'today' ? 'HOY' : 'MAÑANA';
+      updateStatusTag();
+      renderTicker();
+      calculate();
+    });
+    document.getElementById('btn-invert').addEventListener('click', () => {
+      STATE.isVesToForeign = !STATE.isVesToForeign;
+      calculate();
+    });
+    document.getElementById('amount-input').addEventListener('input', calculate);
+    document.getElementById('btn-copy').addEventListener('click', copyResult);
+    document.getElementById('btn-fees').addEventListener('click', () => openModal('modal-fees'));
+    document.getElementById('btn-receipt').addEventListener('click', openReceipt);
+    document.getElementById('btn-refresh').addEventListener('click', () => fetchRates(true));
+    document.getElementById('btn-share-photo').addEventListener('click', shareReceipt);
+    document.getElementById('btn-download-photo').addEventListener('click', () => downloadReceipt());
+
+    document.getElementById('mobile-fee-mode').addEventListener('change', (e) => {
+      STATE.mobileFeeMode = MOBILE_FEE_PROFILES[e.target.value] ? e.target.value : 'P2P';
+      localStorage.setItem('daycambio_mobile_fee_mode', STATE.mobileFeeMode);
+      calculate();
+    });
+
+    document.getElementById('btn-save-custom').addEventListener('click', () => {
+      const val = parseNum(document.getElementById('custom-input').value);
+      if (val <= 0) return toast('Ingresa una tasa válida');
+      STATE.customRate = val;
+      STATE.rates.CUSTOM = val;
+      localStorage.setItem('daycambio_custom_rate', String(val));
+      closeModal('modal-custom');
+      calculate();
+      toast('Mi Tasa guardada');
+    });
+
+    document.getElementById('v-bill').addEventListener('input', calcVuelto);
+    document.getElementById('v-paid').addEventListener('input', calcVuelto);
+
+    document.querySelectorAll('#presets .preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('amount-input').value = btn.dataset.val;
         calculate();
       });
-      document.getElementById('btn-invert').addEventListener('click', () => {
-        STATE.isVesToForeign = !STATE.isVesToForeign;
+    });
+
+    document.querySelectorAll('#currency-bar .curr-node').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#currency-bar .curr-node').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        STATE.currency = btn.dataset.curr;
         calculate();
       });
-      document.getElementById('btn-copy').addEventListener('click', copyResult);
-      document.getElementById('amount-input').addEventListener('input', calculate);
+    });
 
-      document.querySelectorAll('#presets .preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.getElementById('amount-input').value = btn.dataset.val;
-          calculate();
-        });
+    document.querySelectorAll('#palette .dot').forEach((dot) => {
+      dot.addEventListener('click', () => setNeon(dot.dataset.color));
+    });
+
+    document.querySelectorAll('[data-open]').forEach((el) => {
+      el.addEventListener('click', () => openModal(el.dataset.open));
+    });
+
+    document.querySelectorAll('[data-close]').forEach((el) => {
+      el.addEventListener('click', () => closeModal(el.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-bg').forEach((bg) => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
       });
+    });
 
-      document.querySelectorAll('#currency-bar .curr-node').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          STATE.currency = btn.dataset.curr;
-          document.querySelectorAll('#currency-bar .curr-node').forEach((b) => b.classList.toggle('active', b === btn));
-          calculate();
-        });
-      });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open'));
+      }
+    });
 
-      document.getElementById('btn-igtf').addEventListener('click', () => {
-        STATE.igtf = !STATE.igtf;
-        document.getElementById('igtf-state').textContent = STATE.igtf ? 'ON' : 'OFF';
-        calculate();
-      });
-      document.getElementById('btn-fees').addEventListener('click', () => openModal('modal-fees'));
-
-      document.querySelectorAll('#palette .dot').forEach((dot) => {
-        dot.addEventListener('click', () => setNeon(dot.dataset.color));
-      });
-
-      document.querySelectorAll('[data-open]').forEach((btn) => {
-        btn.addEventListener('click', () => openModal(btn.dataset.open));
-      });
-      document.querySelectorAll('[data-close]').forEach((btn) => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.close));
-      });
-      document.querySelectorAll('.modal-bg').forEach((bg) => {
-        bg.addEventListener('click', (e) => {
-          if (e.target === bg) closeModal(bg.id);
-        });
-      });
-
-      document.getElementById('v-bill').addEventListener('input', calcVuelto);
-      document.getElementById('v-paid').addEventListener('input', calcVuelto);
-      document.getElementById('btn-refresh').addEventListener('click', () => fetchRates(true));
-
-      document.getElementById('btn-save-custom').addEventListener('click', () => {
-        const val = parseNum(document.getElementById('custom-input').value);
-        if (val > 0) {
-          STATE.customRate = val;
-          STATE.rates.CUSTOM = val;
-          localStorage.setItem('daycambio_custom_rate', String(val));
-          closeModal('modal-custom');
-          toast('Mi Tasa guardada');
-          calculate();
-        } else {
-          toast('Ingresa un monto válido');
-        }
-      });
-
-      document.getElementById('btn-receipt').addEventListener('click', openReceipt);
-      document.getElementById('btn-share-photo').addEventListener('click', shareReceipt);
-      document.getElementById('btn-download-photo').addEventListener('click', downloadReceipt);
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    bindEvents();
-    applyThemeMode(SAVED_MODE);
+    // Inicialización
+    document.getElementById('mobile-fee-mode').value = STATE.mobileFeeMode;
     setNeon(SAVED_THEME);
+    applyThemeMode(SAVED_MODE);
     updateStatusTag();
     renderTicker();
+    renderTariffList();
     calculate();
+    fillHistory();
     fetchRates(false);
   </script>
 </body>
